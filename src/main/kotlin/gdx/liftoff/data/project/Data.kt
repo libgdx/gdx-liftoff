@@ -37,11 +37,9 @@ data class AdvancedProjectData(
   val androidSdkVersion: String = "36"
 
   /**
-   * Cannot be updated to newer 8.x releases due to AGP using internal Gradle APIs removed in Gradle 9.6.0.
-   * Cannot be updated to 9.x releases until JetBrains makes IDEA compatible. 9.0.1 might work, but is untested.
-   * Keep this on 8.9.3 for now!
+   * Keep this on 9.3.3 for now! This is what libGDX will use in the version after 1.14.2 .
    */
-  val androidPluginVersion: String = "8.9.3"
+  val androidPluginVersion: String = "9.3.3"
 
   /**
    * Should be updated as Android's latest desugaring library updates, but must always be a version that works

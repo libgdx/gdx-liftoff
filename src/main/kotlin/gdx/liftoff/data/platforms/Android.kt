@@ -25,6 +25,7 @@ class Android : Platform {
     project.rootGradle.buildDependencies.add("\"com.android.tools.build:gradle:${project.advanced.androidPluginVersion}\"")
     project.properties["android.useAndroidX"] = "true"
     project.properties["android.enableR8.fullMode"] = "false"
+    project.properties["android.r8.strictFullModeForKeepRules"] = "false"
     if (project.advanced.gdxVersion == "1.13.5") {
       project.properties["systemProp.com.android.tools.r8.disableHorizontalClassMerging"] = "true"
     }
@@ -153,7 +154,6 @@ buildscript {
   }
 }
 ${plugins.joinToString(separator = "\n") { "apply plugin: '$it'" }}
-${if (latePlugin)"apply plugin: \'kotlin-android\'" else ""}
 
 android {
   namespace = "${project.basic.rootPackage}"
