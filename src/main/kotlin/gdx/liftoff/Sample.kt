@@ -45,7 +45,7 @@ import kotlin.system.exitProcess
 
 /** Determines which platforms, extensions, templates, etc. are used by the project generator. */
 enum class Preset {
-  /** Includes the LWJGL3, Android, and TeaVM platforms, using Java, with the Classic template. */
+  /** Includes the LWJGL3, Android, iOS, and TeaVM platforms, using Java, with the Classic template. */
   DEFAULT {
     override val projectName: String = "gdx-liftoff-demo"
     override val rootPackage: String = "gdx.liftoff"
@@ -164,7 +164,7 @@ fun main(arguments: Array<String>) {
   Gdx.files = Lwjgl3Files()
   UserData.languages = LinkedHashSet<String>()
   UserData.languageVersions = LinkedHashMap<String, String>()
-  val preset: Preset = getPreset(arguments.firstOrNull())
+  val preset: Preset = getPreset(arguments.lastOrNull())
   val officialExtensions: Optional<List<Library>> = Optional.empty()
   val basicData = BasicProjectData(
     name = preset.projectName,

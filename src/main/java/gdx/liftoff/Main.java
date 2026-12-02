@@ -109,6 +109,21 @@ public class Main extends ApplicationAdapter {
     }
 
     public static void main(String[] args) {
+        if(args != null && args.length > 0) {
+            if ("--sample".equalsIgnoreCase(args[0])) {
+                if (args.length == 1)
+                    System.out.println("Sample preset not supplied; using DEFAULT.");
+                Sample.main(args);
+            } else {
+                System.out.println("GDX-Liftoff can be launched with no arguments to start up a graphical window.\n" +
+                    "It can instead be launched with '--sample PRESET' to create a project without using a display.\n" +
+                    "Creating a sample project is not interactive.\n" +
+                    "The possible PRESET values for --sample are:\n");
+                for (Preset p : Preset.getEntries())
+                    System.out.println(p.name());
+            }
+            return;
+        }
         if (StartupHelper.startNewJvmIfRequired(true)) return; // This handles macOS support and helps on Windows.
 
         if (UIUtils.isLinux){
