@@ -647,7 +647,10 @@ public class Main extends ApplicationAdapter {
         }
 
         FileHandle tempFileHandle = Gdx.files.absolute(UserData.projectPath);
-        if (!tempFileHandle.exists() || !tempFileHandle.isDirectory()) {
+        if(!tempFileHandle.exists())
+            tempFileHandle.mkdirs();
+
+        if (!tempFileHandle.isDirectory()) {
             return false;
         }
 

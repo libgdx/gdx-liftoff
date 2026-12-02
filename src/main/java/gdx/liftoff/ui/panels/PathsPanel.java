@@ -3,10 +3,7 @@ package gdx.liftoff.ui.panels;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.files.FileHandle;
 import com.badlogic.gdx.graphics.Cursor.SystemCursor;
-import com.badlogic.gdx.scenes.scene2d.ui.Button;
-import com.badlogic.gdx.scenes.scene2d.ui.Label;
-import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.UIUtils;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.Array;
@@ -15,7 +12,6 @@ import gdx.liftoff.FileChooserListener;
 import gdx.liftoff.Main;
 import gdx.liftoff.config.Configuration;
 import gdx.liftoff.ui.UserData;
-import gdx.liftoff.ui.dialogs.ConfirmDeleteProjectFolder;
 import gdx.liftoff.ui.dialogs.FullscreenDialog;
 
 import java.util.ArrayList;
@@ -43,9 +39,22 @@ public class PathsPanel extends Table implements Panel {
         addTooltip(label, Align.top, 0, prop.getProperty("destinationTip"));
 
         //project field
-        TextButton projectFieldButton = addField(UserData.projectPath);
-        addTooltip(projectFieldButton, label, Align.top, 0, prop.getProperty("destinationTip"));
-        onChange(projectFieldButton, () -> {
+        TextField projectField = addField(UserData.projectPath);
+        addTooltip(projectField, label, Align.top, 0, prop.getProperty("destinationFieldTip"));
+        onChange(projectField, () -> {
+            UserData.projectPath = projectField.getText();
+            pref.putString("projectPath", projectField.getText());
+            flushPref();
+            if (FullscreenDialog.fullscreenDialog != null)
+                FullscreenDialog.fullscreenDialog.updateGenerateButtons();
+            if (root.settingsTable != null) root.settingsTable.updateGenerateButton();
+        });
+        //select folder button
+        Button button = new Button(skin, "folder");
+        add(button);
+        addHandListener(button);
+        addTooltip(button, Align.top, 0, prop.getProperty("destinationTip"));
+        onChange(button, () -> {
             Gdx.input.setInputProcessor(null);
             Gdx.graphics.setSystemCursor(SystemCursor.Arrow);
 
@@ -63,7 +72,7 @@ public class PathsPanel extends Table implements Panel {
                 public void selected(Array<FileHandle> files) {
                     if (files.size > 0) {
                         String path = files.first().path();
-                        projectFieldButton.setText(path);
+                        projectField.setText(path);
                         UserData.projectPath = path;
                         pref.putString("projectPath", path);
                         flushPref();
@@ -71,27 +80,21 @@ public class PathsPanel extends Table implements Panel {
                         if (FullscreenDialog.fullscreenDialog != null)
                             FullscreenDialog.fullscreenDialog.updateGenerateButtons();
                         if (root.settingsTable != null) root.settingsTable.updateGenerateButton();
-                        updateDeleteProjectPathButton();
+//                        updateDeleteProjectPathButton();
                     }
                     Gdx.app.postRunnable(() -> Gdx.input.setInputProcessor(stage));
                 }
             });
         });
 
-        //select folder button
-        Button button = new Button(skin, "folder");
-        add(button);
-        addHandListener(button);
-        addTooltip(button, Align.top, 0, prop.getProperty("destinationTip"));
-        onChange(button, () -> projectFieldButton.setChecked(!projectFieldButton.isChecked()));
 
         //delete folder contents button
-        deleteProjectPathButton = new Button(skin, "delete-folder");
-        add(deleteProjectPathButton);
-        addHandListener(deleteProjectPathButton);
-        addTooltip(deleteProjectPathButton, Align.top, 0, prop.getProperty("deleteFolder"));
-        onChange(deleteProjectPathButton, ConfirmDeleteProjectFolder::showDialog);
-        updateDeleteProjectPathButton();
+//        deleteProjectPathButton = new Button(skin, "delete-folder");
+//        add(deleteProjectPathButton);
+//        addHandListener(deleteProjectPathButton);
+//        addTooltip(deleteProjectPathButton, Align.top, 0, prop.getProperty("deleteFolder"));
+//        onChange(deleteProjectPathButton, ConfirmDeleteProjectFolder::showDialog);
+//        updateDeleteProjectPathButton();
 
         if (UserData.platforms.contains("android")) {
             //android label
@@ -102,9 +105,23 @@ public class PathsPanel extends Table implements Panel {
             addTooltip(label, Align.top, 0, prop.getProperty("sdkTip"));
 
             //android field
-            TextButton androidFieldButton = addField(UserData.androidPath);
-            addTooltip(androidFieldButton, label, Align.top, 0, prop.getProperty("sdkTip"));
-            onChange(androidFieldButton, () -> {
+            TextField androidField = addField(UserData.androidPath);
+            addTooltip(androidField, label, Align.top, 0, prop.getProperty("sdkFieldTip"));
+            onChange(androidField, () -> {
+                UserData.androidPath = androidField.getText();
+                pref.putString("AndroidSdk", androidField.getText());
+                flushPref();
+                updateError();
+                if (FullscreenDialog.fullscreenDialog != null)
+                    FullscreenDialog.fullscreenDialog.updateGenerateButtons();
+                if (root.settingsTable != null) root.settingsTable.updateGenerateButton();
+            });
+
+            button = new Button(skin, "folder");
+            add(button);
+            addHandListener(button);
+            addTooltip(button, Align.top, 0, prop.getProperty("sdkTip"));
+            onChange(button, () -> {
                 Gdx.input.setInputProcessor(null);
                 Gdx.graphics.setSystemCursor(SystemCursor.Arrow);
 
@@ -122,7 +139,7 @@ public class PathsPanel extends Table implements Panel {
                     public void selected(Array<FileHandle> files) {
                         if (files.size > 0) {
                             String path = files.first().path();
-                            androidFieldButton.setText(path);
+                            androidField.setText(path);
                             UserData.androidPath = path;
                             pref.putString("AndroidSdk", path);
                             flushPref();
@@ -135,12 +152,6 @@ public class PathsPanel extends Table implements Panel {
                     }
                 });
             });
-
-            button = new Button(skin, "folder");
-            add(button);
-            addHandListener(button);
-            addTooltip(button, Align.top, 0, prop.getProperty("sdkTip"));
-            onChange(button, () -> androidFieldButton.setChecked(!androidFieldButton.isChecked()));
         }
 
         row();
@@ -216,13 +227,11 @@ public class PathsPanel extends Table implements Panel {
      *
      * @param text The name of the field
      */
-    private TextButton addField(String text) {
-        TextButton browseFieldButton = new TextButton(text, skin, "path");
-        browseFieldButton.getLabel().setAlignment(Align.left);
-        browseFieldButton.getLabel().setWrap(true);
-        browseFieldButton.getLabelCell().minWidth(0);
+    private TextField addField(String text) {
+        TextField browseFieldButton = new TextField(text, skin);
+        browseFieldButton.setAlignment(Align.left);
         add(browseFieldButton).growX().minWidth(100).maxWidth(300);
-        addHandListener(browseFieldButton);
+//        addHandListener(browseFieldButton);
 
         return browseFieldButton;
     }
