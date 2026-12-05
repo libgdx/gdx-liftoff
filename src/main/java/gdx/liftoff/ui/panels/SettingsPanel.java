@@ -16,6 +16,9 @@ import static gdx.liftoff.Main.*;
  * A table to display the project settings
  */
 public class SettingsPanel extends Table implements Panel {
+    /** The first libGDX version that ships a gdx-bom; older versions cannot be used with the BOM-based build files. */
+    private static final String FIRST_BOM_GDX_VERSION = "1.14.2";
+
     private TextField keyboardFocus;
 
     public SettingsPanel(boolean fullscreen) {
@@ -38,7 +41,16 @@ public class SettingsPanel extends Table implements Panel {
         TextField libgdxTextField = addField(prop.getProperty("gdxVersion"),
             String.format(prop.getProperty("gdxVersionTip"), prop.getProperty("libgdxDefaultVersion")),
             UserData.libgdxVersion, table, true);
-        onChange(libgdxTextField, () -> UserData.libgdxVersion = libgdxTextField.getText());
+        onChange(libgdxTextField, () -> {
+            String version = libgdxTextField.getText();
+            if (isOlderThanFirstBomVersion(version)) {
+                // gdx-bom was introduced with 1.14.2; older libGDX versions have no BOM to resolve against.
+                libgdxTextField.setText(prop.getProperty("libgdxDefaultVersion"));
+                UserData.libgdxVersion = prop.getProperty("libgdxDefaultVersion");
+            } else {
+                UserData.libgdxVersion = version;
+            }
+        });
 
         //java version
         TextField javaTextField = addField(prop.getProperty("javaVersion"),
@@ -149,5 +161,21 @@ public class SettingsPanel extends Table implements Panel {
     public void captureKeyboardFocus() {
         stage.setKeyboardFocus(keyboardFocus);
         keyboardFocus.selectAll();
+    }
+
+    /** Returns true if the given version is older than {@link #FIRST_BOM_GDX_VERSION} or cannot be parsed. */
+    private static boolean isOlderThanFirstBomVersion(String version) {
+        try {
+            String[] parts = version.split("\\.");
+            String[] minimum = FIRST_BOM_GDX_VERSION.split("\\.");
+            for (int i = 0; i < Math.min(parts.length, minimum.length); i++) {
+                int part = Integer.parseInt(parts[i]);
+                int min = Integer.parseInt(minimum[i]);
+                if (part != min) return part < min;
+            }
+            return false;
+        } catch (NumberFormatException e) {
+            return true;
+        }
     }
 }
