@@ -22,7 +22,6 @@ class TeaVM : Platform {
   override fun createGradleFile(project: Project) = TeaVMGradleFile(project)
 
   override fun initiate(project: Project) {
-    project.properties["gdxTeaVMVersion"] = project.advanced.gdxTeaVMVersion
     addGradleTaskDescription(
       project,
       "run",
@@ -42,7 +41,8 @@ class TeaVMGradleFile(
   init {
     dependencies.add("project(':${Core.ID}')")
 
-    addDependency("com.github.xpenatan.gdx-teavm:backend-web:\$gdxTeaVMVersion")
+    // The TeaVM version depends on the selected libGDX version, so it cannot come from the BOM.
+    addSpecialDependency("implementation \"com.github.xpenatan.gdx-teavm:backend-web:${project.advanced.gdxTeaVMVersion}\"")
   }
 
   fun generateTeaVMReflectionIncludes(
@@ -60,7 +60,7 @@ class TeaVMGradleFile(
 
 plugins {
   id 'java'
-  id("com.github.xpenatan.gdx-teavm") version "$gdxTeaVMVersion"
+  id("com.github.xpenatan.gdx-teavm") version "$${project.advanced.gdxTeaVMVersion}"
 }
 
 eclipse.project.name = appName + "-teavm"

@@ -57,8 +57,6 @@ class GWT : Platform {
     )
 
     project.gwtInherits.add(BASIC_INHERIT)
-    project.properties["gwtFrameworkVersion"] = project.advanced.gwtVersion
-    project.properties["gwtPluginVersion"] = project.advanced.gwtPluginVersion
 
     // Adding GWT definition to core project:
     project.files.add(
@@ -201,10 +199,10 @@ class GWTGradleFile(
     buildDependencies.add("project(':${Core.ID}')")
     dependencies.add("project(':${Core.ID}')")
 
-    addDependency("com.badlogicgames.gdx:gdx:\$gdxVersion:sources")
-    addDependency("com.badlogicgames.gdx:gdx-backend-gwt:\$gdxVersion")
-    addDependency("com.badlogicgames.gdx:gdx-backend-gwt:\$gdxVersion:sources")
-    addDependency("com.google.jsinterop:jsinterop-annotations:2.1.0:sources")
+    addDependency("com.badlogicgames.gdx:gdx::sources")
+    addDependency("com.badlogicgames.gdx:gdx-backend-gwt")
+    addDependency("com.badlogicgames.gdx:gdx-backend-gwt::sources")
+    addDependency("com.google.jsinterop:jsinterop-annotations::sources")
   }
 
   override fun getContent(): String =
@@ -213,9 +211,10 @@ buildscript {
   repositories {
     mavenCentral()
     gradlePluginPortal()
+    mavenLocal()
   }
   dependencies {
-    classpath "org.docstr.gwt:org.docstr.gwt.gradle.plugin:${'$'}gwtPluginVersion"
+    classpath "org.docstr.gwt:org.docstr.gwt.gradle.plugin:${project.advanced.gwtPluginVersion}"
 
   }
 }
@@ -228,7 +227,7 @@ apply plugin: "war"
 var outputPath = "build/dist/"
 
 gwt {
-  gwtVersion = "${'$'}gwtFrameworkVersion" // Should match the version used for building the GWT backend. See gradle.properties.
+  gwtVersion = "${project.advanced.gwtVersion}" // Should match the version used for building the GWT backend.
   maxHeapSize = '1G' // Default 256m is not enough for the GWT compiler. GWT is HUNGRY.
   minHeapSize = '1G'
 
@@ -269,7 +268,7 @@ ${if (project.hasPlatform(Shared.ID)) "    files(project(':shared').sourceSets.m
 dependencies {
 ${joinDependencies(dependencies)}
   constraints {
-    implementation "jakarta.servlet:jakarta.servlet-api:6.1.0"
+    implementation "jakarta.servlet:jakarta.servlet-api"
   }
 }
 
@@ -359,7 +358,8 @@ eclipse.project.name = appName + "-html"
 
 configurations { lom }
 dependencies {
-  lom "org.projectlombok:lombok:${'$'}{lombokVersion}"
+  lom platform("com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion")
+  lom "org.projectlombok:lombok"
   implementation configurations.lom.dependencies
   annotationProcessor configurations.lom.dependencies
 }

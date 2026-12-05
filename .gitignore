@@ -13,6 +13,7 @@ gradle-app.setting
 /server/build/
 /shared/build/
 /teavm/build/
+/gdx-bom/build/
 
 ## Java:
 *.class

@@ -10,6 +10,8 @@ import gdx.liftoff.data.project.Project
  */
 interface Language {
   val id: String
+
+  /** The single version of this language's dependencies, as pinned by gdx-bom. */
   val version: String
 
   /**

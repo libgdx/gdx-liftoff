@@ -50,8 +50,8 @@ class Lwjgl2GradleFile(
 ) : GradleFile(Lwjgl2.ID) {
   init {
     dependencies.add("project(':${Core.ID}')")
-    addDependency("com.badlogicgames.gdx:gdx-backend-lwjgl:\$gdxVersion")
-    addDependency("com.badlogicgames.gdx:gdx-platform:\$gdxVersion:natives-desktop")
+    addDependency("com.badlogicgames.gdx:gdx-backend-lwjgl")
+    addDependency("com.badlogicgames.gdx:gdx-platform::natives-desktop")
   }
 
   override fun getContent(): String =

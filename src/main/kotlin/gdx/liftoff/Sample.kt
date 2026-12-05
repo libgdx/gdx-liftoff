@@ -8,7 +8,6 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files
 import com.badlogic.gdx.files.FileHandle
 import com.badlogic.gdx.utils.GdxNativesLoader
 import gdx.liftoff.config.Configuration
-import gdx.liftoff.data.languages.Java
 import gdx.liftoff.data.languages.Kotlin
 import gdx.liftoff.data.languages.Language
 import gdx.liftoff.data.libraries.Library
@@ -163,7 +162,6 @@ fun main(arguments: Array<String>) {
   GdxNativesLoader.load()
   Gdx.files = Lwjgl3Files()
   UserData.languages = LinkedHashSet<String>()
-  UserData.languageVersions = LinkedHashMap<String, String>()
   val preset: Preset = getPreset(arguments.lastOrNull())
   val officialExtensions: Optional<List<Library>> = Optional.empty()
   val basicData = BasicProjectData(
@@ -173,8 +171,8 @@ fun main(arguments: Array<String>) {
     destination = FileHandle(File("build/dist/sample")),
     androidSdk = FileHandle(File("."))
   )
-  val defaultJavaVersion: String = Java.version
-  val defaultGwtVersion = "2.2.7"
+  val defaultJavaVersion: String = "8"
+  val defaultGwtVersion = Configuration.GWT_PLUGIN_VERSION
   val advancedData = AdvancedProjectData(
     version = Configuration.VERSION,
     gdxVersion = Version.VERSION,

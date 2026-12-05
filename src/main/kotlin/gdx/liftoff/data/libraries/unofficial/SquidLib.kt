@@ -14,7 +14,6 @@ import gdx.liftoff.views.Extension
  * @author Tommy Ettinger
  */
 abstract class SquidLibExtension : ThirdPartyExtension() {
-  override val defaultVersion = "3.0.6"
   override val group = "com.squidpony"
   override val name: String
     get() = id.camelCaseToKebabCase()
@@ -27,7 +26,6 @@ abstract class SquidLibExtension : ThirdPartyExtension() {
  * @author Tommy Ettinger
  */
 abstract class SquidSquadExtension : Library {
-  override val defaultVersion = "4.0.13"
   override val official = false
   override val repository: Repository = Repository.JitPack
   override val group = "com.github.yellowstonegames.squidsquad"
@@ -36,7 +34,6 @@ abstract class SquidSquadExtension : Library {
   override val url = "https://github.com/yellowstonegames/SquidSquad"
 
   override fun initiate(project: Project) {
-    project.properties["squidSquadVersion"] = defaultVersion
     addDependency(project, Core.ID, "$group:$name")
     initiateDependencies(project)
   }
@@ -49,9 +46,9 @@ abstract class SquidSquadExtension : Library {
     dependency: String,
   ) {
     if (dependency.count { it == ':' } > 1) {
-      super.addDependency(project, platform, dependency.substringBeforeLast(':') + ":\$squidSquadVersion:" + dependency.substringAfterLast(':'))
+      super.addDependency(project, platform, dependency.substringBeforeLast(':') + "::" + dependency.substringAfterLast(':'))
     } else {
-      super.addDependency(project, platform, "$dependency:\$squidSquadVersion")
+      super.addDependency(project, platform, dependency)
     }
   }
 }
