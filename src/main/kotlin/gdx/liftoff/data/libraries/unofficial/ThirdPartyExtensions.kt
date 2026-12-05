@@ -28,7 +28,6 @@ abstract class ThirdPartyExtension : Library {
   override val repository: Repository = Repository.MavenCentral
 
   override fun initiate(project: Project) {
-    project.properties[id + "Version"] = version
     initiateDependencies(project)
   }
 
@@ -40,9 +39,9 @@ abstract class ThirdPartyExtension : Library {
     dependency: String,
   ) {
     if (dependency.count { it == ':' } > 1) {
-      super.addDependency(project, platform, dependency.substringBeforeLast(':') + ":\$${id}Version:" + dependency.substringAfterLast(':'))
+      super.addDependency(project, platform, dependency.substringBeforeLast(':') + "::" + dependency.substringAfterLast(':'))
     } else {
-      super.addDependency(project, platform, dependency + ":\$${id}Version")
+      super.addDependency(project, platform, dependency)
     }
   }
 
@@ -63,7 +62,6 @@ abstract class ThirdPartyExtension : Library {
 @Extension
 class ArtemisOdb : ThirdPartyExtension() {
   override val id = "artemisOdb"
-  override val defaultVersion = "2.3.0"
   override val url = "https://github.com/junkdog/artemis-odb"
   override val group = "net.onedaybeard.artemis"
   override val name = "artemis-odb"
@@ -74,12 +72,12 @@ class ArtemisOdb : ThirdPartyExtension() {
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"net.onedaybeard.artemis:artemis-odb-gwt:\$${id}Version\") {exclude group: \"com.google.gwt\", module: \"gwt-user\"}",
+      "implementation(\"net.onedaybeard.artemis:artemis-odb-gwt\") {exclude group: \"com.google.gwt\", module: \"gwt-user\"}",
     )
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"net.onedaybeard.artemis:artemis-odb-gwt:\$${id}Version:sources\") {exclude group: \"com.google.gwt\", module: \"gwt-user\"}",
+      "implementation(group: 'net.onedaybeard.artemis', name: 'artemis-odb-gwt', classifier: 'sources') {exclude group: \"com.google.gwt\", module: \"gwt-user\"}",
     )
     addDependency(project, GWT.ID, "net.onedaybeard.artemis:artemis-odb:sources")
     addGwtInherit(project, "com.artemis.backends.artemis_backends_gwt")
@@ -103,7 +101,6 @@ class ArtemisOdb : ThirdPartyExtension() {
 @Extension
 class ArtemisOdbSerializerJsonGdx : ThirdPartyExtension() {
   override val id = "artemisOdbSerializerJsonGdx"
-  override val defaultVersion = "2.3.0"
   override val url = "https://github.com/junkdog/artemis-odb"
   override val group = "net.onedaybeard.artemis"
   override val name = "artemis-odb-serializer-json-libgdx"
@@ -125,7 +122,6 @@ class ArtemisOdbSerializerJsonGdx : ThirdPartyExtension() {
 @Extension
 class PixscapeRuntime : ThirdPartyExtension() {
   override val id = "pixscapeRuntime"
-  override val defaultVersion = "0.2.5"
   override val url = "https://pixscape.games"
   override val group = "games.pixscape"
   override val name = "pixscape-runtime"
@@ -150,7 +146,6 @@ class PixscapeRuntime : ThirdPartyExtension() {
 @Extension
 class LibgdxUtils : ThirdPartyExtension() {
   override val id = "utils"
-  override val defaultVersion = "0.13.7"
   override val url = "https://github.com/tommyettinger/gdx-utils"
   override val group = "com.github.tommyettinger"
   override val name = "libgdx-utils"
@@ -171,7 +166,6 @@ class LibgdxUtils : ThirdPartyExtension() {
 @Extension
 class LibgdxUtilsBox2D : ThirdPartyExtension() {
   override val id = "utilsBox2d"
-  override val defaultVersion = "0.13.7"
   override val url = "https://github.com/tommyettinger/gdx-utils"
   override val group = "com.github.tommyettinger"
   override val name = "libgdx-utils-box2d"
@@ -193,7 +187,6 @@ class LibgdxUtilsBox2D : ThirdPartyExtension() {
 @Extension
 class Facebook : ThirdPartyExtension() {
   override val id = "facebook"
-  override val defaultVersion = "1.5.0"
   override val url = "https://github.com/TomGrill/gdx-facebook"
   override val group = "de.tomgrill.gdxfacebook"
   override val name = "gdx-facebook-core"
@@ -211,7 +204,7 @@ class Facebook : ThirdPartyExtension() {
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"de.tomgrill.gdxfacebook:gdx-facebook-html:\$${id}Version:sources\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(group: 'de.tomgrill.gdxfacebook', name: 'gdx-facebook-html', classifier: 'sources'){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addGwtInherit(project, "de.tomgrill.gdxfacebook.html.gdx_facebook_gwt")
   }
@@ -226,7 +219,6 @@ class Facebook : ThirdPartyExtension() {
 class Dialogs : ThirdPartyExtension() {
   override val id = "dialogs"
   override val repository = Repository.JitPack
-  override val defaultVersion = "2.0.2"
   override val url = "https://github.com/MRZ07/gdx-dialogs"
   override val group = "com.github.MRZ07.gdx-dialogs"
   override val name = "gdx-dialogs-core"
@@ -255,7 +247,6 @@ class Dialogs : ThirdPartyExtension() {
 @Extension
 class Fleks : ThirdPartyExtension() {
   override val id = "fleks"
-  override val defaultVersion = "2.16"
   override val url = "https://github.com/Quillraven/Fleks"
   override val group = "io.github.quillraven.fleks"
   override val name = "Fleks-jvm"
@@ -273,7 +264,6 @@ class Fleks : ThirdPartyExtension() {
 @Extension
 class InGameConsole : ThirdPartyExtension() {
   override val id = "inGameConsole"
-  override val defaultVersion = "1.0.1"
   override val url = "https://github.com/tommyettinger/sjInGameConsole"
   override val group = "com.github.tommyettinger"
   override val name = "sjInGameConsole"
@@ -293,7 +283,6 @@ class InGameConsole : ThirdPartyExtension() {
 @Extension
 class Jaci : ThirdPartyExtension() {
   override val id = "jaci"
-  override val defaultVersion = "0.4.0"
   override val url = "https://github.com/ykrasik/jaci"
   override val group = "com.github.ykrasik"
   override val name = "jaci-libgdx-cli-java"
@@ -311,7 +300,6 @@ class Jaci : ThirdPartyExtension() {
 @Extension
 class JaciGwt : ThirdPartyExtension() {
   override val id = "jaciGwt"
-  override val defaultVersion = "0.4.0"
   override val url = "https://github.com/ykrasik/jaci"
   override val group = "com.github.ykrasik"
   override val name = "jaci-libgdx-cli-gwt"
@@ -330,7 +318,6 @@ class JaciGwt : ThirdPartyExtension() {
 @Extension
 class KotlinxCoroutines : ThirdPartyExtension() {
   override val id = "kotlinxCoroutines"
-  override val defaultVersion = "1.10.2"
   override val url = "https://kotlinlang.org/docs/coroutines-overview.html"
   override val group = "org.jetbrains.kotlinx"
   override val name = "kotlinx-coroutines-core"
@@ -348,7 +335,6 @@ class KotlinxCoroutines : ThirdPartyExtension() {
 @Extension
 class Noise4J : ThirdPartyExtension() {
   override val id = "noise4j"
-  override val defaultVersion = "0.1.0"
   override val url = "https://github.com/czyzby/noise4j"
   override val group = "com.github.czyzby"
   override val name = "noise4j"
@@ -368,7 +354,6 @@ class Noise4J : ThirdPartyExtension() {
 @Extension
 class BladeInk : ThirdPartyExtension() {
   override val id = "bladeInk"
-  override val defaultVersion = "1.3.2"
   override val url = "https://github.com/bladecoder/blade-ink"
   override val group = "com.bladecoder.ink"
   override val name = "blade-ink"
@@ -386,7 +371,6 @@ class BladeInk : ThirdPartyExtension() {
 @Extension
 class Joise : ThirdPartyExtension() {
   override val id = "joise"
-  override val defaultVersion = "1.1.0"
   override val url = "https://github.com/SudoPlayGames/Joise"
   override val group = "com.sudoplay.joise"
   override val name = "joise"
@@ -409,7 +393,6 @@ class Joise : ThirdPartyExtension() {
 @Extension
 class MakeSomeNoise : ThirdPartyExtension() {
   override val id = "makeSomeNoise"
-  override val defaultVersion = "0.3"
   override val url = "https://github.com/tommyettinger/make-some-noise"
   override val group = "com.github.tommyettinger"
   override val name = "make_some_noise"
@@ -430,7 +413,6 @@ class MakeSomeNoise : ThirdPartyExtension() {
 @Extension
 class TypingLabel : ThirdPartyExtension() {
   override val id = "typingLabel"
-  override val defaultVersion = "6f1198f7cc"
   override val url = "https://github.com/rafaskb/typing-label"
   override val repository = Repository.JitPack
   override val group = "com.github.tommyettinger"
@@ -453,7 +435,6 @@ class TypingLabel : ThirdPartyExtension() {
 @Extension
 class TextraTypist : ThirdPartyExtension() {
   override val id = "textratypist"
-  override val defaultVersion = "2.6.1"
   override val url = "https://github.com/tommyettinger/textratypist"
   override val repository = Repository.JitPack
   override val group = "com.github.tommyettinger"
@@ -476,7 +457,6 @@ class TextraTypist : ThirdPartyExtension() {
 @Extension
 class FreeTypist : ThirdPartyExtension() {
   override val id = "freetypist"
-  override val defaultVersion = "2.6.1.0"
   override val url = "https://github.com/tommyettinger/freetypist"
   override val repository = Repository.JitPack
   override val group = "com.github.tommyettinger"
@@ -498,7 +478,6 @@ class FreeTypist : ThirdPartyExtension() {
 @Extension
 class ShapeDrawer : ThirdPartyExtension() {
   override val id = "shapeDrawer"
-  override val defaultVersion = "2.6.0"
   override val url = "https://github.com/earlygrey/shapedrawer"
   override val repository = Repository.JitPack
   override val group = "space.earlygrey"
@@ -521,7 +500,6 @@ class ShapeDrawer : ThirdPartyExtension() {
 @Extension
 class SimpleGraphs : ThirdPartyExtension() {
   override val id = "simpleGraphs"
-  override val defaultVersion = "5.1.1"
   override val url = "https://github.com/earlygrey/simple-graphs"
   override val repository = Repository.JitPack
   override val group = "space.earlygrey"
@@ -543,7 +521,6 @@ class SimpleGraphs : ThirdPartyExtension() {
 @Extension
 class Formic : ThirdPartyExtension() {
   override val id = "formic"
-  override val defaultVersion = "0.1.5"
   override val url = "https://github.com/tommyettinger/formic"
   override val group = "com.github.tommyettinger"
   override val name = "formic"
@@ -563,7 +540,6 @@ class Formic : ThirdPartyExtension() {
 @Extension
 class Colorful : ThirdPartyExtension() {
   override val id = "colorful"
-  override val defaultVersion = "0.10.0"
   override val url = "https://github.com/tommyettinger/colorful-gdx"
   override val group = "com.github.tommyettinger"
   override val name = "colorful"
@@ -584,7 +560,6 @@ class Colorful : ThirdPartyExtension() {
 @Extension
 class Anim8 : ThirdPartyExtension() {
   override val id = "anim8"
-  override val defaultVersion = "0.7.0"
   override val url = "https://github.com/tommyettinger/anim8-gdx"
   override val group = "com.github.tommyettinger"
   override val name = "anim8-gdx"
@@ -604,7 +579,6 @@ class Anim8 : ThirdPartyExtension() {
 @Extension
 class TenPatch : ThirdPartyExtension() {
   override val id = "tenPatch"
-  override val defaultVersion = "5.2.3"
   override val url = "https://github.com/raeleus/TenPatch"
   override val group = "com.github.raeleus"
   override val name = "TenPatch"
@@ -624,7 +598,6 @@ class TenPatch : ThirdPartyExtension() {
 @Extension
 class Stripe : ThirdPartyExtension() {
   override val id = "stripe"
-  override val defaultVersion = "2.0.0"
   override val url = "https://github.com/raeleus/stripe"
   override val group = "com.github.raeleus.stripe"
   override val name = "Stripe"
@@ -644,7 +617,6 @@ class Stripe : ThirdPartyExtension() {
 @Extension
 class FreetypeSkin : ThirdPartyExtension() {
   override val id = "freetypeSkin"
-  override val defaultVersion = "2.0.0"
   override val url = "https://github.com/raeleus/stripe"
   override val group = "com.github.raeleus.stripe"
   override val name = "FreetypeSkin"
@@ -665,7 +637,6 @@ class FreetypeSkin : ThirdPartyExtension() {
 @Extension
 class GdxGltf : ThirdPartyExtension() {
   override val id = "gdxGltf"
-  override val defaultVersion = "2.3.0"
   override val repository = Repository.JitPack
   override val url = "https://github.com/mgsx-dev/gdx-gltf"
   override val group = "com.github.mgsx-dev"
@@ -685,7 +656,6 @@ class GdxGltf : ThirdPartyExtension() {
 @Extension
 class HackLights : ThirdPartyExtension() {
   override val id = "hackLights"
-  override val defaultVersion = "f0ba5deaff"
   override val repository = Repository.JitPack
   override val url = "https://github.com/aliasifk/HackLights"
   override val group = "com.github.aliasifk"
@@ -720,7 +690,6 @@ class HackLights : ThirdPartyExtension() {
 @Extension
 class SpineRuntime : ThirdPartyExtension() {
   override val id = "spineRuntime"
-  override val defaultVersion = "4.3.5"
   override val url = "https://github.com/EsotericSoftware/spine-runtimes/tree/4.3/spine-libgdx"
   override val group = "com.esotericsoftware.spine"
   override val name = "spine-libgdx"
@@ -742,7 +711,6 @@ class SpineRuntime : ThirdPartyExtension() {
 @Extension
 class ControllerUtils : ThirdPartyExtension() {
   override val id = "controllerUtils"
-  override val defaultVersion = "2.2.1"
   override val url = "https://github.com/MrStahlfelge/gdx-controllerutils"
   override val group = "de.golfgl.gdxcontrollerutils"
   override val name = "gdx-controllers-advanced"
@@ -757,12 +725,12 @@ class ControllerUtils : ThirdPartyExtension() {
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"de.golfgl.gdxcontrollerutils:gdx-controllers-gwt:\$${id}Version:sources\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(group: 'de.golfgl.gdxcontrollerutils', name: 'gdx-controllers-gwt', classifier: 'sources'){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"de.golfgl.gdxcontrollerutils:gdx-controllers-advanced:\$${id}Version:sources\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(group: 'de.golfgl.gdxcontrollerutils', name: 'gdx-controllers-advanced', classifier: 'sources'){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addGwtInherit(project, "com.badlogic.gdx.controllers.controllers-gwt")
   }
@@ -777,7 +745,6 @@ class ControllerUtils : ThirdPartyExtension() {
 @Extension
 class ControllerScene2D : ThirdPartyExtension() {
   override val id = "controllerScene2D"
-  override val defaultVersion = "2.3.0"
   override val url = "https://github.com/MrStahlfelge/gdx-controllerutils/wiki/Button-operable-Scene2d"
   override val group = "de.golfgl.gdxcontrollerutils"
   override val name = "gdx-controllerutils-scene2d"
@@ -798,7 +765,6 @@ class ControllerScene2D : ThirdPartyExtension() {
 @Extension
 class ControllerMapping : ThirdPartyExtension() {
   override val id = "controllerMapping"
-  override val defaultVersion = "2.3.0"
   override val url = "https://github.com/MrStahlfelge/gdx-controllerutils/wiki/Configurable-Game-Controller-Mappings"
   override val group = "de.golfgl.gdxcontrollerutils"
   override val name = "gdx-controllerutils-mapping"
@@ -819,7 +785,6 @@ class ControllerMapping : ThirdPartyExtension() {
 @Extension
 class GdxVfxCore : ThirdPartyExtension() {
   override val id = "gdxVfxCore"
-  override val defaultVersion = "0.5.4"
   override val url = "https://github.com/crashinvaders/gdx-vfx"
   override val group = "com.crashinvaders.vfx"
   override val name = "gdx-vfx-core"
@@ -842,7 +807,6 @@ class GdxVfxCore : ThirdPartyExtension() {
 @Extension
 class GdxVfxStandardEffects : ThirdPartyExtension() {
   override val id = "gdxVfxEffects"
-  override val defaultVersion = "0.5.4"
   override val url = "https://github.com/crashinvaders/gdx-vfx"
   override val group = "com.crashinvaders.vfx"
   override val name = "gdx-vfx-effects"
@@ -865,7 +829,6 @@ class GdxVfxStandardEffects : ThirdPartyExtension() {
 @Extension
 class RegExodus : ThirdPartyExtension() {
   override val id = "regExodus"
-  override val defaultVersion = "0.1.22"
   override val url = "https://github.com/tommyettinger/RegExodus"
   override val group = "com.github.tommyettinger"
   override val name = "regexodus"
@@ -890,7 +853,6 @@ class VisUI : ThirdPartyExtension() {
   override val id = "visUi"
 
   // You may need to skip a check: VisUI.setSkipGdxVersionCheck(true);
-  override val defaultVersion = "1.5.9"
   override val repository = Repository.JitPack
   override val url = "https://github.com/kotcrab/vis-ui"
   override val group = "com.kotcrab.vis"
@@ -931,7 +893,6 @@ class VisUI : ThirdPartyExtension() {
 @Extension
 class PieMenu : ThirdPartyExtension() {
   override val id = "pieMenu"
-  override val defaultVersion = "5.0.0"
   override val url = "https://github.com/payne911/PieMenu"
   override val repository = Repository.JitPack
   override val group = "com.github.payne911"
@@ -955,7 +916,6 @@ class PieMenu : ThirdPartyExtension() {
 @Extension
 class JBump : ThirdPartyExtension() {
   override val id = "jbump"
-  override val defaultVersion = "v1.0.2"
   override val url = "https://github.com/implicit-invocation/jbump"
   override val repository = Repository.JitPack
   override val group = "com.github.implicit-invocation"
@@ -975,7 +935,6 @@ class JBump : ThirdPartyExtension() {
 @Extension
 class CommonsCollections : ThirdPartyExtension() {
   override val id = "commonsCollections"
-  override val defaultVersion = "4.5.0"
   override val url = "https://commons.apache.org/proper/commons-collections/"
   override val group = "org.apache.commons"
   override val name = "commons-collections4"
@@ -992,7 +951,6 @@ class CommonsCollections : ThirdPartyExtension() {
 @Extension
 class Fory : ThirdPartyExtension() {
   override val id = "fory"
-  override val defaultVersion = "1.7.8"
   override val url = "https://fory.apache.org/"
 
   // was org.furyio before 0.5.0
@@ -1012,7 +970,6 @@ class Fory : ThirdPartyExtension() {
 @Extension
 class ForyJson : ThirdPartyExtension() {
   override val id = "foryJson"
-  override val defaultVersion = "1.7.8"
   override val url = "https://fory.apache.org/"
   override val group = "org.apache.fory"
   override val name = "fory-json"
@@ -1029,7 +986,6 @@ class ForyJson : ThirdPartyExtension() {
 @Extension
 class Kryo : ThirdPartyExtension() {
   override val id = "kryo"
-  override val defaultVersion = "5.6.2"
   override val url = "https://github.com/EsotericSoftware/kryo"
   override val group = "com.esotericsoftware"
   override val name = "kryo"
@@ -1048,7 +1004,6 @@ class Kryo : ThirdPartyExtension() {
 @Extension
 class KryoNet : ThirdPartyExtension() {
   override val id = "kryoNet"
-  override val defaultVersion = "2.22.9"
   override val url = "https://github.com/crykn/kryonet"
   override val repository = Repository.JitPack
   override val group = "com.github.crykn"
@@ -1066,7 +1021,6 @@ class KryoNet : ThirdPartyExtension() {
 @Extension
 class GdxWebRtc : ThirdPartyExtension() {
   override val id = "gdxWebRtc"
-  override val defaultVersion = "0.4.6"
   override val url = "https://github.com/satori87/gdx-webrtc"
   override val repository = Repository.JitPack
   override val group = "com.github.satori87"
@@ -1087,7 +1041,6 @@ class GdxWebRtc : ThirdPartyExtension() {
 @Extension
 class Guacamole : ThirdPartyExtension() {
   override val id = "guacamole"
-  override val defaultVersion = "v0.3.6"
   override val url = "https://github.com/crykn/guacamole"
   override val repository = Repository.JitPack
   override val group = "com.github.crykn"
@@ -1103,7 +1056,7 @@ class Guacamole : ThirdPartyExtension() {
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"com.github.crykn.guacamole:gdx-gwt:\$${id}Version:sources\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(group: 'com.github.crykn.guacamole', name: 'gdx-gwt', classifier: 'sources'){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addGwtInherit(project, "guacamole_gdx_gwt")
     if (project.platforms.containsKey(GWT.ID)) {
@@ -1119,7 +1072,6 @@ class Guacamole : ThirdPartyExtension() {
 @Extension
 class LibgdxOboe : ThirdPartyExtension() {
   override val id = "libgdxOboe"
-  override val defaultVersion = "0.3.2.1"
   override val url = "https://github.com/tommyettinger/libgdx-oboe"
   override val group = "com.github.tommyettinger"
   override val name = "libgdxoboe"
@@ -1136,7 +1088,6 @@ class LibgdxOboe : ThirdPartyExtension() {
 @Extension
 class LibgdxScreenManager : ThirdPartyExtension() {
   override val id = "screenManager"
-  override val defaultVersion = "0.7.1"
   override val url = "https://github.com/crykn/libgdx-screenmanager"
   override val repository = Repository.JitPack
   override val group = "com.github.crykn"
@@ -1157,7 +1108,6 @@ class LibgdxScreenManager : ThirdPartyExtension() {
 @Extension
 class TuningFork : ThirdPartyExtension() {
   override val id = "tuningFork"
-  override val defaultVersion = "4.4.4"
   override val url = "https://github.com/Hangman/TuningFork"
   override val repository = Repository.JitPack
   override val group = "com.github.Hangman"
@@ -1175,7 +1125,6 @@ class TuningFork : ThirdPartyExtension() {
 @Extension
 class TinyVG : ThirdPartyExtension() {
   override val id = "tinyVG"
-  override val defaultVersion = "83004a633e"
   override val url = "https://github.com/lyze237/gdx-TinyVG"
   override val repository = Repository.JitPack
   override val group = "com.github.tommyettinger"
@@ -1196,7 +1145,6 @@ class TinyVG : ThirdPartyExtension() {
 @Extension
 class GdxPsx : ThirdPartyExtension() {
   override val id = "gdxPsx"
-  override val defaultVersion = "1.0.1"
   override val url = "https://github.com/bonenaut7/gdx-psx"
   override val repository = Repository.JitPack
   override val group = "com.github.bonenaut7.gdx-psx"
@@ -1215,7 +1163,6 @@ class GdxPsx : ThirdPartyExtension() {
 @Extension
 class GdxFlexBox : ThirdPartyExtension() {
   override val id = "flexBox"
-  override val defaultVersion = "818ccf2764"
   override val url = "https://github.com/lyze237/gdx-FlexBox"
   override val repository = Repository.JitPack
   override val group = "com.github.lyze327"
@@ -1235,7 +1182,6 @@ class GdxFlexBox : ThirdPartyExtension() {
 @Extension
 class GdxUnBox2D : ThirdPartyExtension() {
   override val id = "unbox2d"
-  override val defaultVersion = "730eebd116"
   override val url = "https://github.com/lyze237/gdx-UnBox2D"
   override val repository = Repository.JitPack
   override val group = "com.github.lyze327"
@@ -1261,7 +1207,6 @@ class GdxUnBox2D : ThirdPartyExtension() {
 @Extension
 class GdxBasisUniversal : ThirdPartyExtension() {
   override val id = "gdxBasisUniversal"
-  override val defaultVersion = "1.1.0"
   override val url = "https://github.com/crashinvaders/gdx-basis-universal"
   override val group = "com.crashinvaders.basisu"
   override val name = "basisu-wrapper"
@@ -1280,12 +1225,12 @@ class GdxBasisUniversal : ThirdPartyExtension() {
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"com.crashinvaders.basisu:basisu-gdx-gwt:$${id}Version\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(\"com.crashinvaders.basisu:basisu-gdx-gwt\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"com.crashinvaders.basisu:basisu-gdx-gwt:$${id}Version:sources\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(group: 'com.crashinvaders.basisu', name: 'basisu-gdx-gwt', classifier: 'sources'){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addDependency(project, GWT.ID, "com.crashinvaders.basisu:basisu-gdx:sources")
     addDependency(project, GWT.ID, "com.crashinvaders.basisu:basisu-wrapper:sources")
@@ -1301,15 +1246,14 @@ class GdxBasisUniversal : ThirdPartyExtension() {
 @Extension
 class Lombok : ThirdPartyExtension() {
   override val id = "lombok"
-  override val defaultVersion = "1.18.46"
   override val url = "https://projectlombok.org/"
   override val group = "org.projectlombok"
   override val name = "lombok"
 
   override fun initiateDependencies(project: Project) {
-    addSpecialDependency(project, Core.ID, "compileOnly \"org.projectlombok:lombok:\$${id}Version\"")
-    addSpecialDependency(project, Core.ID, "annotationProcessor \"org.projectlombok:lombok:\$${id}Version\"")
-    project.rootGradle.buildDependencies.add("\"io.freefair.gradle:lombok-plugin:9.5.0\"")
+    addSpecialDependency(project, Core.ID, "compileOnly \"org.projectlombok:lombok\"")
+    addSpecialDependency(project, Core.ID, "annotationProcessor \"org.projectlombok:lombok\"")
+    project.rootGradle.buildDependencies.add("\"io.freefair.gradle:lombok-plugin\"")
     project.rootGradle.plugins.add("io.freefair.lombok")
   }
 }
@@ -1321,7 +1265,6 @@ class Lombok : ThirdPartyExtension() {
 @Extension
 class HyperLap2DRuntime : ThirdPartyExtension() {
   override val id = "h2d"
-  override val defaultVersion = "0.1.7"
   override val url = "https://github.com/rednblackgames/hyperlap2d-runtime-libgdx"
   override val group = "games.rednblack.hyperlap2d"
   override val name = "runtime-libgdx"
@@ -1344,7 +1287,6 @@ class HyperLap2DRuntime : ThirdPartyExtension() {
 @Extension
 class HyperLap2DSpineExtension : ThirdPartyExtension() {
   override val id = "h2dSpineExtension"
-  override val defaultVersion = "0.1.7"
   override val url = "https://github.com/rednblackgames/h2d-libgdx-spine-extension"
   override val group = "games.rednblack.hyperlap2d"
   override val name = "libgdx-spine-extension"
@@ -1365,7 +1307,6 @@ class HyperLap2DSpineExtension : ThirdPartyExtension() {
 @Extension
 class HyperLap2DTinyVGExtension : ThirdPartyExtension() {
   override val id = "h2dTinyVGExtension"
-  override val defaultVersion = "0.1.7"
   override val url = "https://github.com/rednblackgames/h2d-libgdx-tinyvg-extension"
   override val group = "games.rednblack.hyperlap2d"
   override val name = "libgdx-tinyvg-extension"
@@ -1385,7 +1326,6 @@ class HyperLap2DTinyVGExtension : ThirdPartyExtension() {
 @Extension
 class HyperLap2DTypingLabelExtension : ThirdPartyExtension() {
   override val id = "h2dTypingLabelExtension"
-  override val defaultVersion = "0.1.6"
   override val url = "https://github.com/rednblackgames/h2d-libgdx-typinglabel-extension"
   override val group = "games.rednblack.hyperlap2d"
   override val name = "libgdx-typinglabel-extension"
@@ -1405,7 +1345,6 @@ class HyperLap2DTypingLabelExtension : ThirdPartyExtension() {
 @Extension
 class GdxMiniAudio : ThirdPartyExtension() {
   override val id = "miniaudio"
-  override val defaultVersion = "0.7"
   override val url = "https://github.com/rednblackgames/gdx-miniaudio"
   override val group = "games.rednblack.miniaudio"
   override val name = "miniaudio"
@@ -1427,10 +1366,10 @@ class GdxMiniAudio : ThirdPartyExtension() {
     if (dependency.count { it == ':' } > 1) {
       super.addNativeAndroidDependency(
         project,
-        dependency.substringBeforeLast(':') + ":\$${id}Version:" + dependency.substringAfterLast(':'),
+        dependency.substringBeforeLast(':') + "::" + dependency.substringAfterLast(':'),
       )
     } else {
-      super.addNativeAndroidDependency(project, dependency + ":\$${id}Version")
+      super.addNativeAndroidDependency(project, dependency)
     }
   }
 }
@@ -1443,7 +1382,6 @@ class GdxMiniAudio : ThirdPartyExtension() {
 @Extension
 class UniversalTween : ThirdPartyExtension() {
   override val id = "universalTween"
-  override val defaultVersion = "6.3.3"
   override val url = "https://github.com/mini2Dx/universal-tween-engine"
   override val group = "org.mini2Dx"
   override val name = "universal-tween-engine"
@@ -1463,7 +1401,6 @@ class UniversalTween : ThirdPartyExtension() {
 @Extension
 class Crux : ThirdPartyExtension() {
   override val id = "crux"
-  override val defaultVersion = "0.1.3"
   override val url = "https://github.com/tommyettinger/crux"
   override val group = "com.github.tommyettinger"
   override val name = "crux"
@@ -1483,7 +1420,6 @@ class Crux : ThirdPartyExtension() {
 @Extension
 class Gdcrux : ThirdPartyExtension() {
   override val id = "gdcrux"
-  override val defaultVersion = "0.1.2"
   override val url = "https://github.com/tommyettinger/gdcrux"
   override val group = "com.github.tommyettinger"
   override val name = "gdcrux"
@@ -1506,7 +1442,6 @@ class Gdcrux : ThirdPartyExtension() {
 class Gand : ThirdPartyExtension() {
   override val id = "gand"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.3.7"
   override val url = "https://github.com/tommyettinger/gand"
   override val group = "com.github.tommyettinger"
   override val name = "gand"
@@ -1530,7 +1465,6 @@ class Gand : ThirdPartyExtension() {
 class Cringe : ThirdPartyExtension() {
   override val id = "cringe"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.3.2"
   override val url = "https://github.com/tommyettinger/cringe"
   override val group = "com.github.tommyettinger"
   override val name = "cringe"
@@ -1552,7 +1486,6 @@ class Cringe : ThirdPartyExtension() {
 class Digital : ThirdPartyExtension() {
   override val id = "digital"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.10.3"
   override val url = "https://github.com/tommyettinger/digital"
   override val group = "com.github.tommyettinger"
   override val name = "digital"
@@ -1572,7 +1505,6 @@ class Digital : ThirdPartyExtension() {
 @Extension
 class Funderby : ThirdPartyExtension() {
   override val id = "funderby"
-  override val defaultVersion = "0.1.2"
   override val url = "https://github.com/tommyettinger/funderby"
   override val group = "com.github.tommyettinger"
   override val name = "funderby"
@@ -1593,7 +1525,6 @@ class Funderby : ThirdPartyExtension() {
 class Juniper : ThirdPartyExtension() {
   override val id = "juniper"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.11.0"
   override val url = "https://github.com/tommyettinger/juniper"
   override val group = "com.github.tommyettinger"
   override val name = "juniper"
@@ -1616,7 +1547,6 @@ class Juniper : ThirdPartyExtension() {
 class Jdkgdxds : ThirdPartyExtension() {
   override val id = "jdkgdxds"
   override val repository = Repository.JitPack
-  override val defaultVersion = "2.1.9"
   override val url = "https://github.com/tommyettinger/jdkgdxds"
   override val group = "com.github.tommyettinger"
   override val name = "jdkgdxds"
@@ -1640,7 +1570,6 @@ class Jdkgdxds : ThirdPartyExtension() {
 class JdkgdxdsInterop : ThirdPartyExtension() {
   override val id = "jdkgdxdsInterop"
   override val repository = Repository.JitPack
-  override val defaultVersion = "2.1.9.3"
   override val url = "https://github.com/tommyettinger/jdkgdxds_interop"
   override val group = "com.github.tommyettinger"
   override val name = "jdkgdxds_interop"
@@ -1664,7 +1593,6 @@ class JdkgdxdsInterop : ThirdPartyExtension() {
 class KryoRegExodus : ThirdPartyExtension() {
   override val id = "kryoRegExodus"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.1.22.2"
   override val url = "https://github.com/tommyettinger/kryo-regexodus"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-regexodus"
@@ -1685,7 +1613,6 @@ class KryoRegExodus : ThirdPartyExtension() {
 class KryoDigital : ThirdPartyExtension() {
   override val id = "kryoDigital"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.10.3.2"
   override val url = "https://github.com/tommyettinger/kryo-digital"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-digital"
@@ -1706,7 +1633,6 @@ class KryoDigital : ThirdPartyExtension() {
 class KryoJuniper : ThirdPartyExtension() {
   override val id = "kryoJuniper"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.11.0.2"
   override val url = "https://github.com/tommyettinger/kryo-juniper"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-juniper"
@@ -1728,7 +1654,6 @@ class KryoJuniper : ThirdPartyExtension() {
 class KryoJdkgdxds : ThirdPartyExtension() {
   override val id = "kryoJdkgdxds"
   override val repository = Repository.JitPack
-  override val defaultVersion = "2.1.9.2"
   override val url = "https://github.com/tommyettinger/kryo-jdkgdxds"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-jdkgdxds"
@@ -1750,7 +1675,6 @@ class KryoJdkgdxds : ThirdPartyExtension() {
 class KryoCringe : ThirdPartyExtension() {
   override val id = "kryoCringe"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.3.2.2"
   override val url = "https://github.com/tommyettinger/kryo-cringe"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-cringe"
@@ -1771,7 +1695,6 @@ class KryoCringe : ThirdPartyExtension() {
 class KryoGdcrux : ThirdPartyExtension() {
   override val id = "kryoGdcrux"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.1.2.2"
   override val url = "https://github.com/tommyettinger/kryo-gdcrux"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-gdcrux"
@@ -1792,7 +1715,6 @@ class KryoGdcrux : ThirdPartyExtension() {
 class KryoGand : ThirdPartyExtension() {
   override val id = "kryoGand"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.3.7.2"
   override val url = "https://github.com/tommyettinger/kryo-gand"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-gand"
@@ -1814,7 +1736,6 @@ class KryoGand : ThirdPartyExtension() {
 class KryoLibgdx : ThirdPartyExtension() {
   override val id = "kryoLibgdx"
   override val repository = Repository.JitPack
-  override val defaultVersion = "1.14.2.2"
   override val url = "https://github.com/tommyettinger/kryo-libgdx"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-libgdx"
@@ -1834,7 +1755,6 @@ class KryoLibgdx : ThirdPartyExtension() {
 class TantrumLibgdx : ThirdPartyExtension() {
   override val id = "tantrumLibgdx"
   override val repository = Repository.JitPack
-  override val defaultVersion = "1.7.8.0"
   override val url = "https://github.com/tommyettinger/tantrum"
   override val group = "com.github.tommyettinger.tantrum"
   override val name = "tantrum-libgdx"
@@ -1854,7 +1774,6 @@ class TantrumLibgdx : ThirdPartyExtension() {
 class TantrumRegExodus : ThirdPartyExtension() {
   override val id = "tantrumRegExodus"
   override val repository = Repository.JitPack
-  override val defaultVersion = "1.7.8.0"
   override val url = "https://github.com/tommyettinger/tantrum"
   override val group = "com.github.tommyettinger.tantrum"
   override val name = "tantrum-regexodus"
@@ -1875,7 +1794,6 @@ class TantrumRegExodus : ThirdPartyExtension() {
 class TantrumDigital : ThirdPartyExtension() {
   override val id = "tantrumDigital"
   override val repository = Repository.JitPack
-  override val defaultVersion = "1.7.8.0"
   override val url = "https://github.com/tommyettinger/tantrum"
   override val group = "com.github.tommyettinger.tantrum"
   override val name = "tantrum-digital"
@@ -1896,7 +1814,6 @@ class TantrumDigital : ThirdPartyExtension() {
 class TantrumJdkgdxds : ThirdPartyExtension() {
   override val id = "tantrumJdkgdxds"
   override val repository = Repository.JitPack
-  override val defaultVersion = "1.7.8.0"
   override val url = "https://github.com/tommyettinger/tantrum"
   override val group = "com.github.tommyettinger.tantrum"
   override val name = "tantrum-jdkgdxds"
@@ -1917,7 +1834,6 @@ class TantrumJdkgdxds : ThirdPartyExtension() {
 @Extension
 class GameJoltApi : ThirdPartyExtension() {
   override val id = "gameJoltApi"
-  override val defaultVersion = "0.0.6"
   override val url = "https://github.com/raeleus/game-jolt-api"
   override val group = "com.github.raeleus"
   override val name = "game-jolt-api"
@@ -1937,7 +1853,6 @@ class GameJoltApi : ThirdPartyExtension() {
 @Extension
 class TexturePackerOnly : ThirdPartyExtension() {
   override val id = "texturePackerOnly"
-  override val defaultVersion = "1.14.2.0"
   override val url = "https://github.com/tommyettinger/libgdx-texturepacker"
   override val group = "com.github.tommyettinger"
   override val name = "libgdx-texturepacker"
@@ -1954,7 +1869,6 @@ class TexturePackerOnly : ThirdPartyExtension() {
 @Extension
 class TextureUnpackerOnly : ThirdPartyExtension() {
   override val id = "textureUnpackerOnly"
-  override val defaultVersion = "1.14.2.0"
   override val url = "https://github.com/tommyettinger/libgdx-texturepacker"
   override val group = "com.github.tommyettinger"
   override val name = "libgdx-textureunpacker"
@@ -1974,7 +1888,6 @@ class TextureUnpackerOnly : ThirdPartyExtension() {
 //    @Extension
 //    class Imgui : ThirdPartyExtension() {
 //        override val id = "imgui"
-//        override val defaultVersion = "1.82.2"
 //        override val url = "https://github.com/SpaiR/imgui-java"
 //
 //        override fun initiateDependencies(project: Project) {

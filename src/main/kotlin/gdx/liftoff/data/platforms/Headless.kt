@@ -43,8 +43,8 @@ class HeadlessGradleFile(
 ) : GradleFile(Headless.ID) {
   init {
     dependencies.add("project(':${Core.ID}')")
-    addDependency("com.badlogicgames.gdx:gdx-backend-headless:\$gdxVersion")
-    addDependency("com.badlogicgames.gdx:gdx-platform:\$gdxVersion:natives-desktop")
+    addDependency("com.badlogicgames.gdx:gdx-backend-headless")
+    addDependency("com.badlogicgames.gdx:gdx-platform::natives-desktop")
   }
 
   override fun getContent(): String =

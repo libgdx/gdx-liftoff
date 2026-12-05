@@ -29,6 +29,14 @@ apply plugin: 'org.jlleitschuh.gradle.ktlint'
 import io.github.fourlastor.construo.Target
 
 version = "$liftoffVersion"
+
+// The UI reads liftoffVersion from ui-data/defaults.properties; the real value lives in
+// gradle.properties and is expanded into the resource at build time.
+processResources {
+  filesMatching('ui-data/defaults.properties') {
+    expand 'liftoffVersion': version, 'gdxVersion': gdxVersion, 'gwtPluginVersion': gwtPluginVersion
+  }
+}
 application.mainClass = 'gdx.liftoff.Main'
 java.sourceCompatibility = JavaVersion.VERSION_1_8
 java.targetCompatibility = JavaVersion.VERSION_1_8
@@ -67,30 +75,28 @@ repositories {
 }
 
 dependencies {
+  implementation platform(project(":gdx-bom"))
   implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlinVersion"
   implementation "org.jetbrains.kotlin:kotlin-reflect:$kotlinVersion"
   implementation "org.apache.commons:commons-exec:$commonsExecVersion"
-  implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
-  implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
-//  implementation "com.kotcrab.vis:vis-ui:$visUiVersion" // for stable releases
-//  implementation "com.github.kotcrab.vis-ui:vis-ui:$visUiVersion" // for kotcrab JitPack commits
-//  implementation "com.github.tommyettinger.vis-ui:vis-ui:$visUiVersion" // for tommyettinger fork JitPack commits
-  implementation "com.github.raeleus.TenPatch:tenpatch:5.2.3"
-  implementation "com.github.raeleus.stripe:stripe:2.0.0"
-  implementation "com.github.tommyettinger:freetypist:2.6.1.0"
+  implementation(group: "com.badlogicgames.gdx", name: "gdx-platform", classifier: "natives-desktop")
+  implementation(group: "com.badlogicgames.gdx", name: "gdx-freetype-platform", classifier: "natives-desktop")
+  implementation "com.github.raeleus.TenPatch:tenpatch"
+  implementation "com.github.raeleus.stripe:stripe"
+  implementation "com.github.tommyettinger:freetypist"
 //  implementation "com.rafaskoberg.gdx:typing-label:1.4.0" // not used because at least not currently compatible
-  implementation "com.github.tommyettinger:regexodus:0.1.22" // updates version used by Stripe
+  implementation "com.github.tommyettinger:regexodus" // updates version used by Stripe
 
   // "Needed" by Construo when LWJGL 3.4.x is used, because jspecify otherwise is used by LWJGL3, but unavailable.
   api "org.jspecify:jspecify:1.0.0"
 
-  implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+  implementation "com.badlogicgames.gdx:gdx"
 
   // Increases downloaded executable size, but may allow it to run in more places.
   // This seems to cause more trouble than it's worth at this point...
 //  implementation "com.badlogicgames.gdx:gdx-lwjgl3-angle:$gdxVersion"
 
-  implementation("com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"){
+  implementation("com.badlogicgames.gdx:gdx-backend-lwjgl3") {
     exclude group: "org.lwjgl", module: "lwjgl-openal"
     exclude group: "org.jcraft", module: "jorbis"
   }
@@ -133,16 +139,6 @@ dependencies {
   // This is the same as the "official" mvnrepository-client version 2.0.2, but with dependencies updated to avoid vulnerabilities.
   // It is here in a comment in case MvnRepository's search starts working again...
 //  implementation 'com.github.tommyettinger:mvnrepository-client:v2.0.2.4'
-
-  // Forces LWJGL3 to use at least $lwjgl3Version, currently 3.4.3, to avoid warnings on Java 25 and up.
-  constraints{
-    implementation("org.lwjgl:lwjgl:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-glfw:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-jemalloc:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-openal:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-opengl:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-stb:$lwjgl3Version")
-  }
 }
 // Builds a JAR that only includes the files needed to run on macOS, not Windows or Linux.
 // The file size for a Mac-only JAR is about 7MB smaller than a cross-platform JAR.

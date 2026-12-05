@@ -54,9 +54,6 @@ class Lwjgl3 : Platform {
       "jar",
       "builds application's runnable jar, which can be found at `$id/build/libs`.",
     )
-    project.properties["lwjgl3Version"] = "3.4.3"
-    project.properties["graalHelperVersion"] = "2.0.1"
-
     project.files.add(
       SourceFile(
         projectName = Lwjgl3.ID,
@@ -130,9 +127,9 @@ class Lwjgl3GradleFile(
 ) : GradleFile(Lwjgl3.ID) {
   init {
     dependencies.add("project(':${Core.ID}')")
-    addDependency("com.badlogicgames.gdx:gdx-backend-lwjgl3:\$gdxVersion")
-//    addDependency("com.badlogicgames.gdx:gdx-lwjgl3-angle:\$gdxVersion")
-    addDependency("com.badlogicgames.gdx:gdx-platform:\$gdxVersion:natives-desktop")
+    addDependency("com.badlogicgames.gdx:gdx-backend-lwjgl3")
+//    addDependency("com.badlogicgames.gdx:gdx-lwjgl3-angle")
+    addDependency("com.badlogicgames.gdx:gdx-platform::natives-desktop")
   }
 
   // language=groovy
@@ -141,11 +138,13 @@ class Lwjgl3GradleFile(
 buildscript {
   repositories {
     gradlePluginPortal()
+    mavenLocal()
   }
   dependencies {
-    classpath "io.github.fourlastor:construo:2.3.0"
+    classpath platform("com.badlogicgames.gdx:gdx-bom:$gdxVersion")
+    classpath "io.github.fourlastor:construo"
     if(enableGraalNative == 'true') {
-      classpath "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin:0.9.28"
+      classpath "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin"
     }
   }
 }
@@ -179,23 +178,23 @@ $${
 dependencies {
 $${joinDependencies(dependencies)}
   if(enableGraalNative == 'true') {
-    implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3:$graalHelperVersion"
+    implementation "io.github.berstanio:gdx-svmhelper-backend-lwjgl3"
 """ +
-      (if (project.extensions.isSelected("gdx-box2d")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-box2d:\$graalHelperVersion\"\n" else "") +
-      (if (project.extensions.isSelected("gdx-bullet")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-bullet:\$graalHelperVersion\"\n" else "") +
-      (if (project.extensions.isSelected("gdx-controllers-lwjgl3")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-controllers-lwjgl3:\$graalHelperVersion\"\n" else "") +
-      (if (project.extensions.isSelected("gdx-freetype")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-freetype:\$graalHelperVersion\"\n" else "") +
+      (if (project.extensions.isSelected("gdx-box2d")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-box2d\"\n" else "") +
+      (if (project.extensions.isSelected("gdx-bullet")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-bullet\"\n" else "") +
+      (if (project.extensions.isSelected("gdx-controllers-lwjgl3")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-controllers-lwjgl3\"\n" else "") +
+      (if (project.extensions.isSelected("gdx-freetype")) "      implementation \"io.github.berstanio:gdx-svmhelper-extension-freetype\"\n" else "") +
       $$"""
 
   }
-  // Forces LWJGL3 to use at least $lwjgl3Version, currently 3.4.3, to avoid warnings on Java 25 and up.
+  // Forces LWJGL3 to use at least 3.4.3, to avoid warnings on Java 25 and up.
   constraints{
-    implementation("org.lwjgl:lwjgl:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-glfw:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-jemalloc:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-openal:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-opengl:$lwjgl3Version")
-    implementation("org.lwjgl:lwjgl-stb:$lwjgl3Version")
+    implementation("org.lwjgl:lwjgl:3.4.3")
+    implementation("org.lwjgl:lwjgl-glfw:3.4.3")
+    implementation("org.lwjgl:lwjgl-jemalloc:3.4.3")
+    implementation("org.lwjgl:lwjgl-openal:3.4.3")
+    implementation("org.lwjgl:lwjgl-opengl:3.4.3")
+    implementation("org.lwjgl:lwjgl-stb:3.4.3")
   }
 }
 

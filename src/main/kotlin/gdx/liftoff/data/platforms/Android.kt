@@ -122,15 +122,17 @@ class AndroidGradleFile(
 
   init {
     dependencies.add("project(':${Core.ID}')")
-    addDependency($$"com.badlogicgames.gdx:gdx-backend-android:$gdxVersion")
-    addNativeDependency($$"com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-armeabi-v7a")
-    addNativeDependency($$"com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-arm64-v8a")
-    addNativeDependency($$"com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86")
-    addNativeDependency($$"com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-x86_64")
+    addDependency($$"com.badlogicgames.gdx:gdx-backend-android")
+    addLeadingDependency("natives platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
+    addLeadingDependency("coreLibraryDesugaring platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
+    addNativeDependency("com.badlogicgames.gdx:gdx-platform::natives-armeabi-v7a")
+    addNativeDependency("com.badlogicgames.gdx:gdx-platform::natives-arm64-v8a")
+    addNativeDependency("com.badlogicgames.gdx:gdx-platform::natives-x86")
+    addNativeDependency("com.badlogicgames.gdx:gdx-platform::natives-x86_64")
     // TODO: This may be best if it can be removed in the version after libGDX 1.13.0, or established as a GDX dep.
     val ver: GdxVersion? = GdxVersion.parseGdxVersion(project.advanced.gdxVersion)
     ver?.apply {
-      if (major == 1 && minor == 13 && revision == 0) addDependency("androidx.core:core:1.13.1")
+      if (major == 1 && minor == 13 && revision == 0) addDependency("androidx.core:core")
     }
 
     plugins.add("com.android.application")
@@ -141,9 +143,18 @@ class AndroidGradleFile(
   }
 
   /**
-   * @param dependency will be added as "natives" dependency, quoted.
+   * @param dependency will be added as "natives" dependency. Versionless coordinates use the
+   * `group:name::classifier` form and are emitted as map notation so the gdx-bom platform can
+   * supply the version; fully qualified coordinates are emitted quoted.
    */
-  fun addNativeDependency(dependency: String) = nativeDependencies.add("\"$dependency\"")
+  fun addNativeDependency(dependency: String) {
+    val parts = dependency.split(':')
+    if (parts.size == 4 && parts[2].isEmpty()) {
+      nativeDependencies.add("natives(group: '${parts[0]}', name: '${parts[1]}', classifier: '${parts[3]}')")
+    } else {
+      nativeDependencies.add("natives \"$dependency\"")
+    }
+  }
 
   override fun getContent(): String =
     """
@@ -219,12 +230,12 @@ configurations { natives }
 
 dependencies {
   ${if (project.advanced.javaVersion != "1.6" && project.advanced.javaVersion != "1.7") {
-      "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:${project.advanced.androidDesugaringLibraryVersion}'"
+      "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs'"
     } else {
       ""
     }}
 ${joinDependencies(dependencies)}
-${joinDependencies(nativeDependencies, "natives")}
+${if (nativeDependencies.isEmpty()) "" else nativeDependencies.sorted().joinToString(separator = "\n", postfix = "\n") { "  $it" }}
 }
 
 // Called every time gradle gets executed, takes the native dependencies of

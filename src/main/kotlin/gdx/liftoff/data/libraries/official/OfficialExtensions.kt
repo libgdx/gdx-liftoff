@@ -2,7 +2,6 @@
 
 package gdx.liftoff.data.libraries.official
 
-import com.badlogic.gdx.Version
 import gdx.liftoff.data.libraries.Library
 import gdx.liftoff.data.libraries.Repository
 import gdx.liftoff.data.platforms.Android
@@ -20,7 +19,6 @@ import gdx.liftoff.views.Extension
  * Abstract base for official extensions.
  */
 abstract class OfficialExtension : Library {
-  override val defaultVersion = Version.VERSION
   override val official = true
   override val repository: Repository = Repository.MavenCentral
   override val group = "com.badlogicgames.gdx"
@@ -35,14 +33,11 @@ abstract class OfficialExtension : Library {
 class AI : OfficialExtension() {
   override val id = "gdx-ai"
   override val url = "https://github.com/libgdx/gdx-ai"
-  override val defaultVersion = "1.8.2"
 
   override fun initiate(project: Project) {
-    project.properties["aiVersion"] = version
+    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-ai")
 
-    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-ai:\$aiVersion")
-
-    addDependency(project, GWT.ID, "com.badlogicgames.gdx:gdx-ai:\$aiVersion:sources")
+    addDependency(project, GWT.ID, "com.badlogicgames.gdx:gdx-ai::sources")
     addGwtInherit(project, "com.badlogic.gdx.ai")
   }
 }
@@ -55,14 +50,11 @@ class Ashley : OfficialExtension() {
   override val id = "ashley"
   override val url = "https://github.com/libgdx/ashley"
   override val group = "com.badlogicgames.ashley"
-  override val defaultVersion = "1.7.4"
 
   override fun initiate(project: Project) {
-    project.properties[id + "Version"] = version
+    addDependency(project, Core.ID, "com.badlogicgames.ashley:ashley")
 
-    addDependency(project, Core.ID, "com.badlogicgames.ashley:ashley:\$ashleyVersion")
-
-    addDependency(project, GWT.ID, "com.badlogicgames.ashley:ashley:\$ashleyVersion:sources")
+    addDependency(project, GWT.ID, "com.badlogicgames.ashley:ashley::sources")
     addGwtInherit(project, "com.badlogic.ashley_gwt")
   }
 }
@@ -76,29 +68,29 @@ class Box2D : OfficialExtension() {
   override val url = "https://libgdx.com/wiki/extensions/physics/box2d"
 
   override fun initiate(project: Project) {
-    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-box2d:\$gdxVersion")
+    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-box2d")
 
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-armeabi-v7a")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-arm64-v8a")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-x86")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-x86_64")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform::natives-armeabi-v7a")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform::natives-arm64-v8a")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform::natives-x86")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform::natives-x86_64")
 
-    addDesktopDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-desktop")
-    addDependency(project, Headless.ID, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-desktop")
+    addDesktopDependency(project, "com.badlogicgames.gdx:gdx-box2d-platform::natives-desktop")
+    addDependency(project, Headless.ID, "com.badlogicgames.gdx:gdx-box2d-platform::natives-desktop")
 
-    addDependency(project, GWT.ID, "com.badlogicgames.gdx:gdx-box2d:\$gdxVersion:sources")
+    addDependency(project, GWT.ID, "com.badlogicgames.gdx:gdx-box2d::sources")
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"com.badlogicgames.gdx:gdx-box2d-gwt:\$gdxVersion:sources\") {exclude group: \"com.google.gwt\", module: \"gwt-user\"}",
+      "implementation(group: 'com.badlogicgames.gdx', name: 'gdx-box2d-gwt', classifier: 'sources') {exclude group: \"com.google.gwt\", module: \"gwt-user\"}",
     )
     addGwtInherit(project, "com.badlogic.gdx.physics.box2d.box2d-gwt")
 
-    addDependency(project, IOS.ID, "com.badlogicgames.gdx:gdx-box2d-platform:\$gdxVersion:natives-ios")
+    addDependency(project, IOS.ID, "com.badlogicgames.gdx:gdx-box2d-platform::natives-ios")
 
     // TeaVM version of the Box2D is not feature complete; however, TeaVM can compile the GWT Box2D library.
     // addDependency(project, TeaVM.ID, "com.github.xpenatan.gdx-teavm:gdx-box2d-teavm:1.0.0-b6")
-    addDependency(project, TeaVM.ID, "com.badlogicgames.gdx:gdx-box2d-gwt:\$gdxVersion")
+    addDependency(project, TeaVM.ID, "com.badlogicgames.gdx:gdx-box2d-gwt")
   }
 }
 
@@ -111,14 +103,11 @@ class Box2DLights : OfficialExtension() {
   override val url = "https://github.com/libgdx/box2dlights"
   override val group = "com.github.libgdx:box2dlights"
   override val repository: Repository = Repository.JitPack
-  override val defaultVersion = "76536bb895"
 
   override fun initiate(project: Project) {
-    project.properties[id + "Version"] = version
+    addDependency(project, Core.ID, "com.github.libgdx:box2dlights")
 
-    addDependency(project, Core.ID, "com.github.libgdx:box2dlights:\$box2dlightsVersion")
-
-    addDependency(project, GWT.ID, "com.github.libgdx:box2dlights:\$box2dlightsVersion:sources")
+    addDependency(project, GWT.ID, "com.github.libgdx:box2dlights::sources")
     addGwtInherit(project, "Box2DLights")
 
     // Making sure Box2D is included as well:
@@ -135,16 +124,16 @@ class Bullet : OfficialExtension() {
   override val url = "https://libgdx.com/wiki/extensions/physics/bullet/bullet-physics"
 
   override fun initiate(project: Project) {
-    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-bullet:\$gdxVersion")
+    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-bullet")
 
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform:\$gdxVersion:natives-armeabi-v7a")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform:\$gdxVersion:natives-arm64-v8a")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform:\$gdxVersion:natives-x86")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform:\$gdxVersion:natives-x86_64")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform::natives-armeabi-v7a")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform::natives-arm64-v8a")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform::natives-x86")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform::natives-x86_64")
 
-    addDesktopDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform:\$gdxVersion:natives-desktop")
+    addDesktopDependency(project, "com.badlogicgames.gdx:gdx-bullet-platform::natives-desktop")
 
-    addDependency(project, IOS.ID, "com.badlogicgames.gdx:gdx-bullet-platform:\$gdxVersion:natives-ios")
+    addDependency(project, IOS.ID, "com.badlogicgames.gdx:gdx-bullet-platform::natives-ios")
 
     // This dependency is old and incompatible with recent TeaVM releases.
 //    addDependency(project, TeaVM.ID, "com.github.xpenatan.gdx-teavm:gdx-bullet-teavm:1.0.0-b6")
@@ -164,29 +153,26 @@ class Controllers : OfficialExtension() {
   override val url = "https://github.com/libgdx/gdx-controllers"
   override val group = "com.badlogicgames.gdx-controllers"
   override val name = "gdx-controllers-core"
-  override val defaultVersion = "2.2.4"
 
   override fun initiate(project: Project) {
-    project.properties["gdxControllersVersion"] = version
+    addDependency(project, Core.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-core")
 
-    addDependency(project, Core.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-core:\$gdxControllersVersion")
+    addDependency(project, Android.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-android")
 
-    addDependency(project, Android.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-android:\$gdxControllersVersion")
+    addDependency(project, Lwjgl2.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-desktop")
 
-    addDependency(project, Lwjgl2.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:\$gdxControllersVersion")
+    addDependency(project, Lwjgl3.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-desktop")
 
-    addDependency(project, Lwjgl3.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-desktop:\$gdxControllersVersion")
-
-    addDependency(project, GWT.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-core:\$gdxControllersVersion:sources")
+    addDependency(project, GWT.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-core::sources")
     addSpecialDependency(
       project,
       GWT.ID,
-      "implementation(\"com.badlogicgames.gdx-controllers:gdx-controllers-gwt:\$gdxControllersVersion:sources\"){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
+      "implementation(group: 'com.badlogicgames.gdx-controllers', name: 'gdx-controllers-gwt', classifier: 'sources'){exclude group: \"com.badlogicgames.gdx\", module: \"gdx-backend-gwt\"}",
     )
     addGwtInherit(project, "com.badlogic.gdx.controllers")
     addGwtInherit(project, "com.badlogic.gdx.controllers.controllers-gwt")
 
-    addDependency(project, IOS.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-ios:\$gdxControllersVersion")
+    addDependency(project, IOS.ID, "com.badlogicgames.gdx-controllers:gdx-controllers-ios")
   }
 }
 
@@ -199,18 +185,19 @@ class Freetype : OfficialExtension() {
   override val url = "https://libgdx.com/wiki/extensions/gdx-freetype"
 
   override fun initiate(project: Project) {
-    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-freetype:\$gdxVersion")
+    addDependency(project, Core.ID, "com.badlogicgames.gdx:gdx-freetype")
 
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform:\$gdxVersion:natives-armeabi-v7a")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform:\$gdxVersion:natives-arm64-v8a")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform:\$gdxVersion:natives-x86")
-    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform:\$gdxVersion:natives-x86_64")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform::natives-armeabi-v7a")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform::natives-arm64-v8a")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform::natives-x86")
+    addNativeAndroidDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform::natives-x86_64")
 
-    addDesktopDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform:\$gdxVersion:natives-desktop")
+    addDesktopDependency(project, "com.badlogicgames.gdx:gdx-freetype-platform::natives-desktop")
 
-    addDependency(project, IOS.ID, "com.badlogicgames.gdx:gdx-freetype-platform:\$gdxVersion:natives-ios")
+    addDependency(project, IOS.ID, "com.badlogicgames.gdx:gdx-freetype-platform::natives-ios")
 
-    addDependency(project, TeaVM.ID, "com.github.xpenatan.gdx-teavm:gdx-freetype-web:\$gdxTeaVMVersion")
+    // The TeaVM version depends on the selected libGDX version, so it cannot come from the BOM.
+    addSpecialDependency(project, TeaVM.ID, "implementation \"com.github.xpenatan.gdx-teavm:gdx-freetype-web:${project.advanced.gdxTeaVMVersion}\"")
 
     // Other platforms are not officially supported (GWT).
   }
@@ -225,14 +212,14 @@ class Tools : OfficialExtension() {
   override val url = "https://libgdx.com/wiki/tools/texture-packer"
 
   override fun initiate(project: Project) {
-    addDependency(project, Lwjgl2.ID, "com.badlogicgames.gdx:gdx-tools:\$gdxVersion")
+    addDependency(project, Lwjgl2.ID, "com.badlogicgames.gdx:gdx-tools")
     addSpecialDependency(
       project,
       Lwjgl3.ID,
-      "implementation(\"com.badlogicgames.gdx:gdx-tools:\$gdxVersion\"){exclude group: 'com.badlogicgames.gdx', module: 'gdx-backend-lwjgl'}",
+      "implementation(\"com.badlogicgames.gdx:gdx-tools\"){exclude group: 'com.badlogicgames.gdx', module: 'gdx-backend-lwjgl'}",
     )
 
     // Headless is unlikely to work because gdx-tools relies on graphics classes.
-    // addDependency(project, Headless.ID, "com.badlogicgames.gdx:gdx-tools:\$gdxVersion")
+    // addDependency(project, Headless.ID, "com.badlogicgames.gdx:gdx-tools")
   }
 }

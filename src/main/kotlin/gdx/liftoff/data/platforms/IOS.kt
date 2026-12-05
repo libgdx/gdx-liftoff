@@ -28,8 +28,6 @@ class IOS : Platform {
   override fun createGradleFile(project: Project): GradleFile = IOSGradleFile(project)
 
   override fun initiate(project: Project) {
-    project.properties["robovmVersion"] = project.advanced.robovmVersion
-
     // Including RoboVM config files:
     project.files.add(
       CopiedFile(
@@ -204,8 +202,8 @@ class IOSGradleFile(
 ) : GradleFile(IOS.ID) {
   init {
     dependencies.add("project(':${Core.ID}')")
-    addDependency("com.mobidevelop.robovm:robovm-rt:\$robovmVersion")
-    addDependency("com.mobidevelop.robovm:robovm-cocoatouch:\$robovmVersion")
+    addDependency("com.mobidevelop.robovm:robovm-rt")
+    addDependency("com.mobidevelop.robovm:robovm-cocoatouch")
     // The check for greater than 1.14.2 assumes https://github.com/libgdx/libgdx/issues/7422 gets merged.
     addDependency(
       "com.badlogicgames.gdx:gdx-backend-robovm${if (GdxVersion.parseGdxVersion(project.advanced.gdxVersion) != null &&
@@ -217,18 +215,20 @@ class IOSGradleFile(
         ""
       } else {
         "-metalangle"
-      }}:\$gdxVersion",
+      }}",
     )
-    addDependency("com.badlogicgames.gdx:gdx-platform:\$gdxVersion:natives-ios")
+    addDependency("com.badlogicgames.gdx:gdx-platform::natives-ios")
   }
 
   override fun getContent() =
     """buildscript {
   repositories {
     mavenCentral()
+    mavenLocal()
   }
   dependencies {
-    classpath "com.mobidevelop.robovm:robovm-gradle-plugin:${'$'}robovmVersion"
+    classpath platform("com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion")
+    classpath "com.mobidevelop.robovm:robovm-gradle-plugin"
   }
 }
 apply plugin: 'robovm'

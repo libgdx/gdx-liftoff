@@ -32,7 +32,7 @@ class Core : Platform {
  */
 class CoreGradleFile : GradleFile(Core.ID) {
   init {
-    addDependency("com.badlogicgames.gdx:gdx:\$gdxVersion")
+    addDependency("com.badlogicgames.gdx:gdx")
   }
 
   override fun getContent(): String =
@@ -42,7 +42,7 @@ eclipse.project.name = appName + '-core'
 dependencies {
 ${joinDependencies(dependencies, "api")}
   if(enableGraalNative == 'true') {
-    implementation "io.github.berstanio:gdx-svmhelper-annotations:${'$'}graalHelperVersion"
+    implementation "io.github.berstanio:gdx-svmhelper-annotations"
   }
 }
 

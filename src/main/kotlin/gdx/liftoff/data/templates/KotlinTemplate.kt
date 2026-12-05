@@ -21,7 +21,6 @@ interface KotlinTemplate : Template {
     super.apply(project)
     project.languages.addIfMissing<Kotlin>()
     UserData.languages.add(Kotlin.id)
-    UserData.languageVersions[Kotlin.id] = Kotlin.version
   }
 
   @Language("kotlin")

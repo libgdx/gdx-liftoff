@@ -49,6 +49,16 @@ class Project(
 
   init {
     platforms.forEach { gradleFiles[it.key] = it.value.createGradleFile(this) }
+    // Every generated subproject applies the gdx-bom platform so dependency versions
+    // can be omitted and supplied by the BOM's constraints.
+    gradleFiles.values.forEach {
+      it.addLeadingDependency("implementation platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
+      it.addLeadingDependency("compileOnly platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
+      it.addLeadingDependency("annotationProcessor platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
+    }
+    // The buildscript classpath (e.g. kotlin-gradle-plugin) is not covered by the subproject
+    // platforms, so the BOM is applied there as well.
+    rootGradle.addLeadingDependency("classpath platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
     addBasicGradleTasksDescriptions()
   }
 
@@ -112,13 +122,6 @@ class Project(
       it.initiate(this)
       properties[it.id + "Version"] = languages.getVersion(it.id)
     }
-    appendSelectedLanguagesVersions()
-  }
-
-  private fun appendSelectedLanguagesVersions() {
-    languages.list.forEach {
-      properties[it.id + "Version"] = languages.getVersion(it.id)
-    }
   }
 
   private fun addExtensions() {
@@ -138,10 +141,10 @@ class Project(
   }
 
   private fun saveProperties() {
-    // Adding libGDX version property:
-    properties["gdxVersion"] = advanced.gdxVersion
     // This property can be changed as the created project updates:
     properties["projectVersion"] = advanced.version
+    // The gdx-bom platform version; dependency versions themselves come from the BOM.
+    properties["gdxVersion"] = advanced.gdxVersion
     val prepend =
       """
       # This doesn't need to be false, and some projects may be able to take advantage of setting daemon to true.

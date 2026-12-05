@@ -29,9 +29,6 @@ class IOSMOE : Platform {
   override fun createGradleFile(project: Project): GradleFile = IOSMOEGradleFile(project)
 
   override fun initiate(project: Project) {
-    project.properties["moeVersion"] = "2.0.0-beta1"
-    project.properties["moeGdxVersion"] = "1.14.0"
-    project.properties["moeGraalvmVersion"] = "25.0.1"
     // Best would be to just copy the "xcode" directory
     arrayOf(
       "app-store-icon-1024@1x.png",
@@ -153,19 +150,22 @@ class IOSMOEGradleFile(
 ) : GradleFile(IOSMOE.ID) {
   init {
     dependencies.add("project(':${Core.ID}')")
-    addDependency("io.github.berstanio:gdx-backend-moe:\$moeGdxVersion")
-    addSpecialDependency("natives \"com.badlogicgames.gdx:gdx-platform:\$gdxVersion:natives-ios\"")
-    addSpecialDependency("natives \"com.badlogicgames.gdx:gdx-backend-robovm-metalangle:\$gdxVersion\"")
-    addSpecialDependency("compileOnly \"org.graalvm.sdk:graal-sdk:\$moeGraalvmVersion\"")
+    addDependency("io.github.berstanio:gdx-backend-moe")
+    addLeadingDependency("natives platform(\"com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion\")")
+    addSpecialDependency("natives(group: 'com.badlogicgames.gdx', name: 'gdx-platform', classifier: 'natives-ios')")
+    addSpecialDependency("natives \"com.badlogicgames.gdx:gdx-backend-robovm-metalangle\"")
+    addSpecialDependency("compileOnly \"org.graalvm.sdk:graal-sdk\"")
   }
 
   override fun getContent() =
     """buildscript {
   repositories {
     mavenCentral()
+    mavenLocal()
   }
   dependencies {
-    classpath "org.multi-os-engine:moe-gradle:${'$'}moeVersion"
+    classpath platform("com.badlogicgames.gdx:gdx-bom:${'$'}gdxVersion")
+    classpath "org.multi-os-engine:moe-gradle"
   }
 }
 

@@ -1,8 +1,7 @@
 package gdx.liftoff.data.libraries.unofficial
 
-import com.github.kittinunf.fuel.Fuel.get
 import gdx.liftoff.data.libraries.Library
-import gdx.liftoff.data.libraries.SingleVersionRepository
+import gdx.liftoff.data.libraries.Repository
 import gdx.liftoff.data.libraries.camelCaseToKebabCase
 import gdx.liftoff.data.libraries.official.AI
 import gdx.liftoff.data.libraries.official.Ashley
@@ -13,7 +12,6 @@ import gdx.liftoff.data.project.Project
 import gdx.liftoff.views.Extension
 
 private const val DEFAULT_GROUP = "io.github.quillraven.libktx"
-private const val FALLBACK_VERSION = "1.14.2-rc3"
 
 /**
  * Modular Kotlin utilities.
@@ -21,7 +19,6 @@ private const val FALLBACK_VERSION = "1.14.2-rc3"
  * @author libKTX group
  */
 abstract class KtxExtension : Library {
-  override val defaultVersion = FALLBACK_VERSION
   override val official = false
   override val repository = KtxRepository
   override val group = DEFAULT_GROUP
@@ -31,7 +28,6 @@ abstract class KtxExtension : Library {
     get() = "https://github.com/libktx/ktx/tree/master/" + id.removePrefix("ktx").camelCaseToKebabCase()
 
   override fun initiate(project: Project) {
-    project.properties["ktxVersion"] = KtxRepository.version
     addDependency(project, Core.ID, "$group:$name")
     initiateDependencies(project)
   }
@@ -43,7 +39,7 @@ abstract class KtxExtension : Library {
     platform: String,
     dependency: String,
   ) {
-    super.addDependency(project, platform, "$dependency:\$ktxVersion")
+    super.addDependency(project, platform, dependency)
   }
 
   fun addExternalDependency(
@@ -56,11 +52,9 @@ abstract class KtxExtension : Library {
 }
 
 /**
- * Just uses the fallback version always, so we know we're compatible.
+ * Marker repository for libKTX libraries.
  */
-data object KtxRepository : SingleVersionRepository(FALLBACK_VERSION) {
-  override fun fetchLatestVersion(): String = FALLBACK_VERSION
-}
+data object KtxRepository : Repository
 
 /**
  * Kotlin utilities for Scene2D actors API.
