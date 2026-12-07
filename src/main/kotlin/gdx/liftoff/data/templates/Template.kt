@@ -731,6 +731,13 @@ public class ServerLauncher {
       fileName = "TeaVMLauncher.$launcherExtension",
       content = getTeaVMLauncherContent(project),
     )
+    addSourceFile(
+      project = project,
+      platform = TeaVM.ID,
+      packageName = "${project.basic.rootPackage}.teavm",
+      fileName = "AppReflectionPolicy.$launcherExtension",
+      content = getTeaVMPolicyContent(project),
+    )
   }
 
   fun getFreeTypeLine(project: Project): String = if (project.extensions.isSelected("gdx-freetype")) "config.preloadListener = assetLoader -> assetLoader.loadScript(\"freetype.js\");\n" else ""
@@ -759,6 +766,43 @@ public class TeaVMLauncher {
         new WebApplication(new ${project.basic.mainClass}(), config);
     }
 }"""
+
+  @Language("java")
+  fun getTeaVMPolicyContent(project: Project): String =
+    """package ${project.basic.rootPackage}.teavm;
+
+import org.teavm.extension.Autoregistered;
+import org.teavm.extension.introspect.IntrospectMethod;
+import org.teavm.extension.spi.reflection.SimpleReflectionPolicy;
+import com.github.xpenatan.gdx.teavm.backends.shared.config.reflection.GdxReflectionHelper;
+
+/**
+ * Applies reflection defaults from gdx-teavm 1.16.2 and earlier.
+ * Does not preserve classes, which is a separate step.
+ * See the <a href="https://github.com/xpenatan/gdx-teavm/blob/1.7.0/docs/usage.md#reflection">gdx-teavm docs</a> for more.
+ */
+@Autoregistered
+public class AppReflectionPolicy extends SimpleReflectionPolicy {
+    @Override
+    protected void setup() {
+        GdxReflectionHelper.applyDefaults(this::selectClasses);
+${if (project.reflectedClasses.isEmpty()) "" else project.reflectedClasses.joinToString("\n"){
+      "        process(\"$it\");"
+    }}
+    }
+
+    private void process(String className){
+        selectClass(className)
+            .foundByName()
+            .reflectableFields(field -> true)
+            .reflectableMethods(AppReflectionPolicy::hasZeroArgConstructor);
+    }
+
+    private static boolean hasZeroArgConstructor(IntrospectMethod method) {
+        return method.isConstructor() && withParameterCount(0).test(method);
+    }
+}
+"""
 
   fun addSourceFile(
     project: Project,

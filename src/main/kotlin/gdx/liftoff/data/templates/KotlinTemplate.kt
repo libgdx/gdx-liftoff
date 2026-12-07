@@ -481,4 +481,45 @@ fun main() {
     }
     WebApplication(${project.basic.mainClass}(), config)
 }"""
+
+  @Language("kotlin")
+  override fun getTeaVMPolicyContent(project: Project): String =
+    """@file:JvmName("AppReflectionPolicy")
+
+package ${project.basic.rootPackage}.teavm
+
+import org.teavm.extension.Autoregistered
+import org.teavm.extension.introspect.IntrospectMethod
+import org.teavm.extension.spi.reflection.SimpleReflectionPolicy
+import com.github.xpenatan.gdx.teavm.backends.shared.config.reflection.GdxReflectionHelper
+
+/**
+ * Applies reflection defaults from gdx-teavm 1.16.2 and earlier.
+ * Does not preserve classes, which is a separate step.
+ * See the <a href="https://github.com/xpenatan/gdx-teavm/blob/1.7.0/docs/usage.md#reflection">gdx-teavm docs</a> for more.
+ */
+@Autoregistered
+class AppReflectionPolicy : SimpleReflectionPolicy() {
+    protected override fun setup() {
+        GdxReflectionHelper.applyDefaults(::selectClasses)
+${
+      if (project.reflectedClasses.isEmpty()) "" else project.reflectedClasses.joinToString("\n") {
+        "        process($$\"$it\")"
+      }
+    }
+    }
+
+    private fun process(className : String){
+        selectClass(className)
+            .foundByName()
+            .reflectableFields { true }
+            .reflectableMethods(::hasZeroArgConstructor)
+    }
+
+    private fun hasZeroArgConstructor(method : IntrospectMethod) : Boolean {
+        return method.isConstructor() && withParameterCount(0).test(method)
+    }
+
+}
+"""
 }
