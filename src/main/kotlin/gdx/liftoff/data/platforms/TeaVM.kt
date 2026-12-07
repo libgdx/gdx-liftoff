@@ -1,6 +1,7 @@
 package gdx.liftoff.data.platforms
 
 import gdx.liftoff.data.files.gradle.GradleFile
+import gdx.liftoff.data.languages.Kotlin
 import gdx.liftoff.data.project.Project
 import gdx.liftoff.views.GdxPlatform
 
@@ -45,13 +46,21 @@ class TeaVMGradleFile(
     addDependency("com.github.xpenatan.gdx-teavm:backend-web:\$gdxTeaVMVersion")
   }
 
-  fun generateTeaVMReflectionIncludes(
-    indent: String = " ".repeat(2),
-  ): String = if (project.reflectedPackages.isEmpty() && project.reflectedClasses.isEmpty()) {
-    "$indent//reflection.add(\"${project.basic.rootPackage}.reflect\")"
+  fun generateTeaVMClasspathAssets(
+    indent: String = " ".repeat(4),
+  ): String = if (project.teaClasspathAssets.isEmpty()) {
+    ""
   } else {
-    (project.reflectedPackages + project.reflectedClasses).joinToString(separator = "\n") {
-      "${indent}reflection.add(\"$it\")"
+    "classpathAssets(" + project.teaClasspathAssets.joinToString(separator = ", ") + ")"
+  }
+
+  fun generateTeaVMPreservedClasses(
+    indent: String = " ".repeat(4),
+  ): String = if (project.reflectedClasses.isEmpty()) {
+    "$indent//preservedClasses.add('${project.basic.rootPackage}.SomeClassToKeep')"
+  } else {
+    (project.reflectedClasses).joinToString(separator = "\n") {
+      "${indent}preservedClasses.add('$it')"
     }
   }
 
@@ -61,7 +70,7 @@ class TeaVMGradleFile(
 plugins {
   id 'java'
   id("com.github.xpenatan.gdx-teavm") version "$gdxTeaVMVersion"
-}
+$${if (project.languages.list.contains(Kotlin)) "  id \"org.jetbrains.kotlin.kapt\"\n" else ""}}
 
 eclipse.project.name = appName + "-teavm"
 
@@ -84,13 +93,14 @@ $${joinDependencies(dependencies)}
 
 gdxTeaVM {
   assets.from(rootProject.files('assets'))
-
-  /// You can add additional classes or packages that need reflection here.
-$${generateTeaVMReflectionIncludes()}
+  $${generateTeaVMClasspathAssets()}
 
   webDefaults {
     mainClass.set("$${project.basic.rootPackage}.teavm.TeaVMLauncher")
     htmlTitle.set(appName)
+
+    /// You can add additional classes or packages that need reflection here.
+$${generateTeaVMPreservedClasses()}
   }
 
   js {

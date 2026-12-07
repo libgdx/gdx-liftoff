@@ -112,12 +112,12 @@ interface Library {
     }
   }
 
-  fun addTeaConfig(
+  fun addTeaClasspathAsset(
     project: Project,
     line: String,
   ) {
     if (project.hasPlatform(TeaVM.ID)) {
-      project.teaBuilderLines.add(line)
+      project.teaClasspathAssets.add(line)
     }
   }
 
