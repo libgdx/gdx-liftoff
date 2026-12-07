@@ -24,7 +24,6 @@ import static gdx.liftoff.Main.*;
  */
 public class PathsPanel extends Table implements Panel {
     private TypingLabel errorLabel;
-    private Button deleteProjectPathButton;
 
     public PathsPanel(boolean fullscreen) {
         populate(fullscreen);
@@ -160,10 +159,6 @@ public class PathsPanel extends Table implements Panel {
         errorLabel.setWrap(true);
         add(errorLabel).minSize(0, errorLabel.getFont().cellHeight * 2).align(Align.bottomLeft).colspan(4).growX();
         updateError();
-    }
-
-    private void updateDeleteProjectPathButton() {
-        deleteProjectPathButton.setDisabled(UserData.projectPath == null || UserData.projectPath.isEmpty());
     }
 
     public void updateError() {
