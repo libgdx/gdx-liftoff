@@ -143,7 +143,8 @@ buildscript {
     gradlePluginPortal()
   }
   dependencies {
-    classpath "io.github.fourlastor:construo:2.3.0"
+    classpath 'com.guardsquare:proguard-gradle:7.10.0'
+    classpath "io.github.fourlastor:construo:2.4.0"
     if(enableGraalNative == 'true') {
       classpath "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin:0.9.28"
     }
@@ -259,7 +260,7 @@ jar {
 
 // Builds a JAR that only includes the files needed to run on macOS, not Windows or Linux.
 // The file size for a Mac-only JAR is about 7MB smaller than a cross-platform JAR.
-tasks.register("jarMac") {
+tasks.register("jarMac", Jar) {
   dependsOn("jar")
   group("build")
   jar.archiveFileName.set("${appName}-${projectVersion}-mac.jar")
@@ -273,7 +274,7 @@ tasks.register("jarMac") {
 
 // Builds a JAR that only includes the files needed to run on Linux, not Windows or macOS.
 // The file size for a Linux-only JAR is about 5MB smaller than a cross-platform JAR.
-tasks.register("jarLinux") {
+tasks.register("jarLinux", Jar) {
   dependsOn("jar")
   group("build")
   jar.archiveFileName.set("${appName}-${projectVersion}-linux.jar")
@@ -287,7 +288,7 @@ tasks.register("jarLinux") {
 
 // Builds a JAR that only includes the files needed to run on Windows, not Linux or macOS.
 // The file size for a Windows-only JAR is about 6MB smaller than a cross-platform JAR.
-tasks.register("jarWin") {
+tasks.register("jarWin", Jar) {
   dependsOn("jar")
   group("build")
   jar.archiveFileName.set("${appName}-${projectVersion}-win.jar")
@@ -319,6 +320,10 @@ construo {
 // Or, if you are using Java 21 to build, you can use a standard Adoptium Java 21 JDK instead.
       jdkUrl.set("https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_linux_hotspot_21.0.13.1_2.tar.gz")
       // Linux does not currently have a way to set the icon on the executable
+
+      // Removes any files that can't be used by the target OS.
+      jarTask.set("jarLinux")
+
     }
     register("macM1", Target.MacOs) {
       architecture.set(Target.Architecture.AARCH64)
@@ -331,6 +336,8 @@ construo {
       identifier.set("$${project.basic.rootPackage}." + appName)
       // Optional: icon for macOS, as an ICNS file
       macIcon.set(project.file("icons/logo.icns"))
+      // Removes any files that can't be used by the target OS.
+      jarTask.set("jarMac")
     }
     register("macX64", Target.MacOs) {
       architecture.set(Target.Architecture.X86_64)
@@ -343,6 +350,8 @@ construo {
       identifier.set("$${project.basic.rootPackage}." + appName)
       // Optional: icon for macOS, as an ICNS file
       macIcon.set(project.file("icons/logo.icns"))
+      // Removes any files that can't be used by the target OS.
+      jarTask.set("jarMac")
     }
     register("winX64", Target.Windows) {
       architecture.set(Target.Architecture.X86_64)
@@ -355,6 +364,8 @@ construo {
       jdkUrl.set("https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jdk_x64_windows_hotspot_21.0.13.1_2.zip")
 // Uncomment the next line to show a console when the game runs, to print messages.
       //useConsole.set(true)
+      // Removes any files that can't be used by the target OS.
+      jarTask.set("jarWin")
     }
   }
 }

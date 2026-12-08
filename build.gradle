@@ -190,28 +190,6 @@ tasks.register("jarWin", Jar) {
       "windows/x86/**", "gdx.dll")
   }
 }
-/*
-// If we can get ProGuard to work someday, great, but for now it is a mystery.
-tasks.register('proguard', ProGuardTask) {
-  configuration file('proguard-rules.pro')
-  group("build")
-  injars(tasks.named('jar', Jar).flatMap { it.archiveFile })
-
-  // Automatically handle the Java version of this build.
-  if (System.getProperty('java.version').startsWith('1.')) {
-    // Before Java 9, the runtime classes were packaged in a single jar file.
-    libraryjars "${System.getProperty('java.home')}/lib/rt.jar"
-  }
-  else {
-    // As of Java 9, the runtime classes are packaged in modular jmod files.
-    libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
-  }
-
-  verbose
-
-  outjars(layout.buildDirectory.file("libs/${appName}-${version}-min.jar"))
-}
- */
 construo {
   // name of the executable
   name.set(appName)
@@ -268,6 +246,29 @@ construo {
     }
   }
 }
+
+/*
+// If we can get ProGuard to work someday, great, but for now it is a mystery.
+tasks.register('proguard', ProGuardTask) {
+  configuration file('proguard-rules.pro')
+  group("build")
+  injars(tasks.named('jar', Jar).flatMap { it.archiveFile })
+
+  // Automatically handle the Java version of this build.
+  if (System.getProperty('java.version').startsWith('1.')) {
+    // Before Java 9, the runtime classes were packaged in a single jar file.
+    libraryjars "${System.getProperty('java.home')}/lib/rt.jar"
+  }
+  else {
+    // As of Java 9, the runtime classes are packaged in modular jmod files.
+    libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
+  }
+
+  verbose
+
+  outjars(layout.buildDirectory.file("libs/${appName}-${version}-min.jar"))
+}
+ */
 
 def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
 
