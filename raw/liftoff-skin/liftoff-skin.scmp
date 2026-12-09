@@ -4387,7 +4387,7 @@ jsonData: {
 			mono: false
 			hinting: Medium
 			color: white
-			gamma: 1.2
+			gamma: 1.8
 			renderCount: 2
 			borderWidth: 0
 			borderColor: null

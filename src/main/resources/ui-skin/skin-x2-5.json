@@ -164,7 +164,7 @@
             size: 40
             mono: false
             color: white
-            gamma: 1.2
+            gamma: 1.8
             renderCount: 2
             borderWidth: 0
             borderStraight: false

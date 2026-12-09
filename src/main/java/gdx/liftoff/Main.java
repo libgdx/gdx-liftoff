@@ -284,7 +284,7 @@ public class Main extends ApplicationAdapter {
         else {
             skin = new FreeTypistSkin(Gdx.files.internal("ui-skin/skin.json"));
         }
-
+        skin.getFont("font-label-tooltip").setUseIntegerPositions(true);
         skin.getFont("font-label-tooltip").getData().breakChars = new char[]{'-'};
 
         batch = new SpriteBatch();
