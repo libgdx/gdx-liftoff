@@ -494,9 +494,9 @@ import org.teavm.extension.spi.reflection.SimpleReflectionPolicy
 import com.github.xpenatan.gdx.teavm.backends.shared.config.reflection.GdxReflectionHelper
 
 /**
- * Applies reflection defaults from gdx-teavm 1.16.2 and earlier.
+ * Applies reflection defaults from gdx-teavm 1.6.2 and earlier.
  * Does not preserve classes, which is a separate step.
- * See the <a href="https://github.com/xpenatan/gdx-teavm/blob/1.7.0/docs/usage.md#reflection">gdx-teavm docs</a> for more.
+ * See the <a href="https://github.com/xpenatan/gdx-teavm/blob/1.7.1/docs/usage.md#reflection">gdx-teavm docs</a> for more.
  */
 @Autoregistered
 class AppReflectionPolicy : SimpleReflectionPolicy() {
