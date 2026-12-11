@@ -9,7 +9,7 @@ buildscript {
     google()
   }
   dependencies {
-    classpath "io.github.fourlastor:construo:2.4.1"
+    classpath "io.github.fourlastor:construo:2.4.2"
     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
     classpath "org.jlleitschuh.gradle:ktlint-gradle:14.2.0"
     classpath 'com.guardsquare:proguard-gradle:7.10.0'
