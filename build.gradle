@@ -12,7 +12,7 @@ buildscript {
     classpath "io.github.fourlastor:construo:2.4.1"
     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
     classpath "org.jlleitschuh.gradle:ktlint-gradle:14.2.0"
-//    classpath 'com.guardsquare:proguard-gradle:7.10.0'
+    classpath 'com.guardsquare:proguard-gradle:7.10.0'
   }
 }
 
@@ -28,7 +28,7 @@ apply plugin: 'application'
 apply plugin: 'org.jlleitschuh.gradle.ktlint'
 
 import io.github.fourlastor.construo.Target
-//import proguard.gradle.ProGuardTask
+import proguard.gradle.ProGuardTask
 
 version = "$liftoffVersion"
 application.mainClass = 'gdx.liftoff.Main'
@@ -146,50 +146,41 @@ dependencies {
     implementation("org.lwjgl:lwjgl-stb:$lwjgl3Version")
   }
 }
-// Builds a JAR that only includes the files needed to run on macOS, not Windows or Linux.
-// The file size for a Mac-only JAR is about 7MB smaller than a cross-platform JAR.
-tasks.register("jarMac", Jar) {
-  dependsOn("jar")
-  group("build")
-  jar.archiveFileName.set("${appName}-${version}-mac.jar")
-  jar.exclude("windows/x86/**", "windows/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**", "**/*.dll", "**/*.so",
-    'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
-  dependencies {
-    jar.exclude("windows/x86/**", "windows/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**",
-      'META-INF/INDEX.LIST', 'META-INF/maven/**')
-  }
-}
 
-// Builds a JAR that only includes the files needed to run on Linux, not Windows or macOS.
-// The file size for a Linux-only JAR is about 5MB smaller than a cross-platform JAR.
-tasks.register("jarLinux", Jar) {
-  dependsOn("jar")
-  group("build")
-  jar.archiveFileName.set("${appName}-${version}-linux.jar")
-  jar.exclude("windows/x86/**", "windows/x64/**", "macos/arm64/**", "macos/x64/**", "**/*.dll", "**/*.dylib",
-    'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
-  dependencies {
-    jar.exclude("windows/x86/**", "windows/x64/**", "macos/arm64/**", "macos/x64/**",
-      'META-INF/INDEX.LIST', 'META-INF/maven/**')
+// Per-OS JARs: the fat JAR without the natives other OSes need.
+def osJar = { String name, String suffix, List<String> excludes ->
+  tasks.register(name, Jar) {
+    group = "build"
+    archiveFileName.set("${appName}-${version}-${suffix}.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.from(tasks.named('jar', Jar).get().manifest)
+    from(tasks.named('jar', Jar).flatMap { it.archiveFile }.map { zipTree(it) }) {
+      exclude('META-INF/MANIFEST.MF')
+      exclude(excludes)
+    }
   }
 }
+osJar("jarMac", "mac", ["windows/**", "linux/**", "**/*.dll", "**/*.so"])
+osJar("jarLinux", "linux", ["windows/**", "macos/**", "**/*.dll", "**/*.dylib"])
+osJar("jarWin", "win", ["macos/**", "linux/**", "windows/x86/**", "gdx.dll", "**/*.dylib", "**/*.so"])
 
-// Builds a JAR that only includes the files needed to run on x64 Windows, not Linux or macOS.
-// The file size for a Windows-only JAR is about 4MB smaller than a cross-platform JAR.
-tasks.register("jarWin", Jar) {
-  dependsOn("jar")
-  group("build")
-  jar.archiveFileName.set("${appName}-${version}-win.jar")
-  jar.exclude("macos/arm64/**", "macos/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**", "**/*.dylib", "**/*.so",
-    'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA',
-    "windows/x86/**", "gdx.dll"
-  )
-  dependencies {
-    jar.exclude("macos/arm64/**", "macos/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**",
-      'META-INF/INDEX.LIST', 'META-INF/maven/**',
-      "windows/x86/**", "gdx.dll")
+// A JDK that ships jmods, for ProGuard's library classes: Gradle's own JDK 25 doesn't
+def proguardLibJdk = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+  .map { it.metadata.installationPath.dir("jmods") }
+// Shrinks one of the JARs above, e.g. proguardJarWin from jarWin
+def proguardJar = { String jarTaskName ->
+  tasks.register("proguard${jarTaskName.capitalize()}", ProGuardTask) {
+    group("build")
+    injars(tasks.named(jarTaskName, Jar))
+    // Must be a fixed path: construo 2.4.1 fails if this is derived from the input task
+    outjars(layout.buildDirectory.file("libs/${appName}-${version}-${jarTaskName}-min.jar"))
+    libraryjars(jarfilter: '!**.jar', filter: '!module-info.class', proguardLibJdk)
+    configuration file('proguard-rules.pro')
+    printmapping(layout.buildDirectory.file("proguard/${jarTaskName}-mapping.txt"))
   }
 }
+["jar", "jarMac", "jarLinux", "jarWin"].each { proguardJar(it) }
+
 construo {
   // name of the executable
   name.set(appName)
@@ -209,7 +200,7 @@ construo {
       // Linux does not currently have a way to set the icon on the executable
 
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarLinux")
+      jarTask.set("proguardJarLinux")
     }
     register("macM1", Target.MacOs) {
       architecture.set(Target.Architecture.AARCH64)
@@ -220,7 +211,7 @@ construo {
       // Optional: icon for macOS
       macIcon.set(file("icons/logo.icns"))
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarMac")
+      jarTask.set("proguardJarMac")
     }
     register("macX64", Target.MacOs) {
       architecture.set(Target.Architecture.X86_64)
@@ -231,7 +222,7 @@ construo {
       // Optional: icon for macOS
       macIcon.set(file("icons/logo.icns"))
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarMac")
+      jarTask.set("proguardJarMac")
     }
     register("winX64", Target.Windows) {
       architecture.set(Target.Architecture.X86_64)
@@ -242,27 +233,11 @@ construo {
       // Uncomment the next line to show a console when the game runs, to print messages.
       //useConsole.set(true)
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarWin")
+      jarTask.set("proguardJarWin")
     }
   }
 }
-/*
-// It's still a mystery why this doesn't work, or even give meaningful warnings.
-tasks.register('proguard', ProGuardTask) {
-  group("build")
-  injars(tasks.named('jar', Jar))
-  injars("filter": "!META-INF/**", configurations.runtimeClasspath)
 
-  outjars(layout.buildDirectory.file("libs/${appName}-${version}-min.jar"))
-
-  libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
-
-  verbose
-
-  configuration file('proguard-rules.pro')
-  printmapping(layout.buildDirectory.file("proguard/mapping.txt"))
-}
-*/
 def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
 
 run {

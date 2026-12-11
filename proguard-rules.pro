@@ -41,3 +41,21 @@
 }
 # LWJGL calls back into Java from native code and loads parts of itself reflectively
 -keep class org.lwjgl.** { *; }
+
+
+# Audio classes the lwjgl3 backend references; liftoff excludes lwjgl-openal and jorbis on purpose
+-dontwarn org.lwjgl.openal.**
+-dontwarn com.jcraft.**
+# Stripe 2.0.0 calls TextField.next(boolean), which libGDX 1.14 no longer has
+-dontwarn com.ray3k.stripe.Spinner$1
+
+# libGDX parses enums by name (texture filters in atlases, etc.)
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+# Classes the UI skin JSON names directly
+-keep class com.ray3k.** { *; }
+-keep class com.badlogic.gdx.graphics.g2d.freetype.** { *; }
+# Skin tags classes by simple name (needs InnerClasses); Json reads generic field types (needs Signature)
+-keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*
