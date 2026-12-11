@@ -25,3 +25,19 @@
 # These two lines are used with mapping files; see https://developer.android.com/build/shrink-code#retracing
 -keepattributes LineNumberTable,SourceFile
 -renamesourcefileattribute SourceFile
+
+# Entry point
+-keep public class gdx.liftoff.Main {
+    public static void main(java.lang.String[]);
+}
+
+# Annotations and optional Vulkan bindings LWJGL references but doesn't need at runtime
+-dontwarn javax.annotation.**
+-dontwarn org.lwjgl.vulkan.**
+
+# Native code finds Java methods and classes by name
+-keepclasseswithmembernames,includedescriptorclasses class * {
+    native <methods>;
+}
+# LWJGL calls back into Java from native code and loads parts of itself reflectively
+-keep class org.lwjgl.** { *; }

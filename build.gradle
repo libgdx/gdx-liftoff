@@ -9,10 +9,10 @@ buildscript {
     google()
   }
   dependencies {
-    classpath "io.github.fourlastor:construo:2.4.0"
+    classpath "io.github.fourlastor:construo:2.4.1"
     classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlinVersion"
     classpath "org.jlleitschuh.gradle:ktlint-gradle:14.2.0"
-    classpath 'com.guardsquare:proguard-gradle:7.10.0'
+//    classpath 'com.guardsquare:proguard-gradle:7.10.0'
   }
 }
 
@@ -246,30 +246,23 @@ construo {
     }
   }
 }
-
 /*
-// If we can get ProGuard to work someday, great, but for now it is a mystery.
+// It's still a mystery why this doesn't work, or even give meaningful warnings.
 tasks.register('proguard', ProGuardTask) {
-  configuration file('proguard-rules.pro')
   group("build")
-  injars(tasks.named('jar', Jar).flatMap { it.archiveFile })
+  injars(tasks.named('jar', Jar))
+  injars("filter": "!META-INF/**", configurations.runtimeClasspath)
 
-  // Automatically handle the Java version of this build.
-  if (System.getProperty('java.version').startsWith('1.')) {
-    // Before Java 9, the runtime classes were packaged in a single jar file.
-    libraryjars "${System.getProperty('java.home')}/lib/rt.jar"
-  }
-  else {
-    // As of Java 9, the runtime classes are packaged in modular jmod files.
-    libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
-  }
+  outjars(layout.buildDirectory.file("libs/${appName}-${version}-min.jar"))
+
+  libraryjars "${System.getProperty('java.home')}/jmods/java.base.jmod", jarfilter: '!**.jar', filter: '!module-info.class'
 
   verbose
 
-  outjars(layout.buildDirectory.file("libs/${appName}-${version}-min.jar"))
+  configuration file('proguard-rules.pro')
+  printmapping(layout.buildDirectory.file("proguard/mapping.txt"))
 }
- */
-
+*/
 def os = System.properties['os.name'].toLowerCase(Locale.ROOT)
 
 run {

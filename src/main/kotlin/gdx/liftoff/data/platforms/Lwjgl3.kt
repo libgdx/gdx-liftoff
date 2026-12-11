@@ -143,8 +143,7 @@ buildscript {
     gradlePluginPortal()
   }
   dependencies {
-    classpath 'com.guardsquare:proguard-gradle:7.10.0'
-    classpath "io.github.fourlastor:construo:2.4.0"
+    classpath "io.github.fourlastor:construo:2.4.1"
     if(enableGraalNative == 'true') {
       classpath "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin:0.9.28"
     }
