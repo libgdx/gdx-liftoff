@@ -84,7 +84,7 @@ dependencies {
   implementation "com.github.tommyettinger:regexodus:0.1.22" // updates version used by Stripe
 
   // "Needed" by Construo when LWJGL 3.4.x is used, because jspecify otherwise is used by LWJGL3, but unavailable.
-  api "org.jspecify:jspecify:1.0.0"
+  api "org.jspecify:jspecify:1.0.1"
 
   implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
 
