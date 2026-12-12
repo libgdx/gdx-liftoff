@@ -24,6 +24,7 @@ import gdx.liftoff.data.libraries.unofficial.TenPatch
 import gdx.liftoff.data.platforms.Android
 import gdx.liftoff.data.platforms.Core
 import gdx.liftoff.data.platforms.GWT
+import gdx.liftoff.data.platforms.Headless
 import gdx.liftoff.data.platforms.IOS
 import gdx.liftoff.data.platforms.Lwjgl3
 import gdx.liftoff.data.platforms.Platform
@@ -122,13 +123,13 @@ enum class Preset {
     override val template: Template = ClassicTemplate()
   },
 
-  /** Includes TeaVM and LWJGL3 projects with the Kotlin language, meant for users developing an HTML game that can also
-   * be played offline, in Kotlin. You may prefer KTX_WEB if you want to use KTX.
-   * Also includes Box2D, ShapeDrawer, TenPatch and Stripe. */
+  /** Includes TeaVM, LWJGL3, and Headless projects with the Kotlin language, meant for users developing an HTML game that can also
+   * be played offline, in Kotlin. You may prefer KTX_WEB if you want to use KTX. The Headless backend allows tests to be run using
+   * just the core module on a server with no display. Also includes Box2D, ShapeDrawer, TenPatch and Stripe. */
   TEA_KOTLIN {
     override val projectName: String = "gdx-tea-demo-kotlin"
     override val rootPackage: String = "gdx.tea"
-    override val platforms: List<Platform> = listOf(Core(), Lwjgl3(), TeaVM())
+    override val platforms: List<Platform> = listOf(Core(), Lwjgl3(), TeaVM(), Headless())
     override val languages: List<Language> = listOf(Kotlin)
     override val officialExtensions: Optional<List<Library>> = Optional.of(listOf(Box2D()))
     override val thirdPartyExtensions: List<Library> = listOf(ShapeDrawer(), TenPatch(), Stripe())

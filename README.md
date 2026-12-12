@@ -105,12 +105,23 @@ is a community edition that is GPL v2 with CE, and another edition that has chan
 Running a JAR with GraalVM *without* using native-image also works, and can sometimes yield significantly better
 performance on long-running apps relative to a typical OpenJDK installation, but it takes longer to get to full speed.
 
+Android has automatic support for Proguard (specifically, R8) minimization and obfuscation, and LWJGL3 now allows this
+as well. Like how Graal Native image can be enabled on desktop targets by changing `gradle.properties`, you can enable
+Proguard support for LWJGL3 in the same way. Change `enableProguard=false` to `enableProguard=true`, refresh your
+project if needed, and you should be able to run the tasks `proguardJar` (which is cross-platform), `proguardJarWin`,
+`proguardJarMac`, and `proguardJarLinux` (the last three are OS-specific, smaller JARs). Construo automatically will
+prefer the OS-specific JARs (even if Proguard is disabled; Construo produces OS-specific binaries anyway), and will also
+prefer to use Proguard on them if it is enabled. Obfuscating your outputs is considered important if you ever need to
+show that someone illegally copied your game, because it is evidence that you didn't want the code copied. If you want
+to release your game as open source, feel free to keep Proguard disabled, or change `proguard-rules.pro` to disable the
+obfuscation it usually does.
+
 Most current OS and architecture combinations are supported, except ARM Windows at this point because libGDX itself
 doesn't yet support ARM Windows. The ARM architecture is supported on Linux and macOS. x86 is supported on Windows if
 you use the cross-platform JAR, and x64 is supported for all OSes libGDX supports. Sorry if you use BSD, but libGDX
 doesn't currently support that, either. Alpine Linux (which uses MUSL as its C library) might work, but don't get your
 hopes up. Be aware that if you use TeaVM, you may need to output JavaScript instead of WASM to target very old
-OS/browser versions if you want users to be able to run with unsupported browsers on Windoes 7, for instance.
+OS/browser versions if you want users to be able to run with unsupported browsers on Windows 7, for instance.
 
 If you have any trouble, you can try our [🐛Troubleshooting Guide🐛](Troubleshooting.md).
 
@@ -141,7 +152,7 @@ accessed in gdx-setup; it is a checkbox here. TeaVM, an increasingly-popular alt
 applications, is also here, and works with Kotlin and other JVM languages as well as it does with Java. MOE, an
 alternative backend for iOS, is also here, and works with newer Java versions than the official RoboVM.
 - **Build native executables out-of-the-box.** The Construo plugin lets you assemble a JDK with your project's JAR and
-launch it with a native Win64 .exe, MacOS (x64 or AARCH64) .app, or Linux x64 executable. Configuration is also included
+launch it with a native Win64 .exe, macOS (x64 or AARCH64) .app, or Linux x64 executable. Configuration is also included
 for Graal Native Image, though this is less likely to "just work" immediately.
 
 ## Guide
@@ -187,6 +198,30 @@ than `/build.gradle` in the root. Some dependencies may also need parts added to
 `/html/build.gradle`, and so on. If a library says to add lines to the dependencies section, that almost always means
 the block inside `dependencies { }`, but **not** inside `buildscript { }`. There are often two dependencies blocks, and
 you generally want the last one. Templates selected in Liftoff handle this automatically.
+
+If you can't run the GUI for any reason, there is a basic, non-interactive project generator that can be launched from a
+Liftoff JAR at the command-line. `java -jar gdx-liftoff-VERSION.jar --sample` (where VERSION is substituted
+appropriately for your JAR) will generate a default cross-platform project you can customize yourself.
+`java -jar gdx-liftoff-VERSION.jar --sample KOTLIN` will create a cross-platform project that uses Kotlin launchers by
+default. `java -jar gdx-liftoff-VERSION.jar --sample ANDROID_DEVICE` will create a project with just the LWJGL3 and
+Android platforms, intended for users developing on an Android device. `java -jar gdx-liftoff-VERSION.jar --sample KTX`
+creates a project that uses the KTX library and has Kotlin launchers, with LWJGL3, Android, and iOS platforms.
+`java -jar gdx-liftoff-VERSION.jar --sample KTX_WEB` is just like the last one, but adds TeaVM as a platform and omits
+any incompatible parts of KTX. `java -jar gdx-liftoff-VERSION.jar --sample GWT` only includes LWJGL3 and GWT as
+platforms, but adds some convenience libraries that help on GWT specifically.
+`java -jar gdx-liftoff-VERSION.jar --sample TEA_KOTLIN` is meant to actually run on a headless server, and creates a
+project with Kotlin launchers that has the Headless, LWJGL3 and TeaVM platforms only. TeaVM can be hosted from that server if you
+want, and LWJGL3 won't run on the server but is a good way to test if you have a non-server PC.
+You can also run `java -jar gdx-liftoff-VERSION.jar --help` to see a list of the available presets.
+
+If you are making a library for other people to use, Liftoff is *not recommended*; it is designed to make runnable games
+and applications, not libraries to be consumed by those. The best way is probably to look at existing libraries that
+work in the libGDX ecosystem and model your files after that, or, using
+[a template such as this one](https://github.com/tommyettinger/libgdx-library-template) that is meant for a library.
+That particular template enables JitPack publishing right away, which can be especially nice for first-time library
+developers so you don't need a Maven Central account and namespace. Unless you are making a library that specifically
+works on one target platform or interfaces with platform-specific code, you probably won't want the platform modules
+that Liftoff creates.
 
 For more details on how to use the application and how it works, see the [usage guide](Guide.md).
 
