@@ -46,7 +46,7 @@
 -renamesourcefileattribute SourceFile
 
 # Entry point
--keep public class gdx.liftoff.lwjgl3.Lwjgl3Launcher {
+-keep public class * {
     public static void main(java.lang.String[]);
 }
 
