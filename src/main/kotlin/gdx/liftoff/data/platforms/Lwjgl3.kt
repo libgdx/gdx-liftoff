@@ -47,6 +47,13 @@ class Lwjgl3 : Platform {
           ),
         )
       }
+    project.files.add(
+      CopiedFile(
+        projectName = ID,
+        path = path("proguard-rules.pro"),
+        original = path("generator/lwjgl3/proguard-rules.pro"),
+      ),
+    )
 
     addGradleTaskDescription(project, "run", "starts the application.")
     addGradleTaskDescription(
@@ -146,6 +153,9 @@ buildscript {
     classpath "io.github.fourlastor:construo:2.4.2"
     if(enableGraalNative == 'true') {
       classpath "org.graalvm.buildtools.native:org.graalvm.buildtools.native.gradle.plugin:0.9.28"
+    }
+    if(enableProguard == 'true') {
+      classpath 'com.guardsquare:proguard-gradle:7.10.0'
     }
   }
 }
@@ -257,46 +267,39 @@ jar {
   }
 }
 
-// Builds a JAR that only includes the files needed to run on macOS, not Windows or Linux.
-// The file size for a Mac-only JAR is about 7MB smaller than a cross-platform JAR.
-tasks.register("jarMac", Jar) {
-  dependsOn("jar")
-  group("build")
-  jar.archiveFileName.set("${appName}-${projectVersion}-mac.jar")
-  jar.exclude("windows/x86/**", "windows/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**", "**/*.dll", "**/*.so",
-    'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
-  dependencies {
-    jar.exclude("windows/x86/**", "windows/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**",
-      'META-INF/INDEX.LIST', 'META-INF/maven/**')
+// Per-OS JARs: the fat JAR without the natives other OSes need.
+def osJar = { String name, String suffix, List<String> excludes ->
+  tasks.register(name, Jar) {
+    group = "build"
+    archiveFileName.set("${appName}-${projectVersion}-${suffix}.jar")
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest.from(tasks.named('jar', Jar).get().manifest)
+    from(tasks.named('jar', Jar).flatMap { it.archiveFile }.map { zipTree(it) }) {
+      exclude('META-INF/MANIFEST.MF')
+      exclude(excludes)
+    }
   }
 }
+osJar("jarMac", "mac", ["windows/**", "linux/**", "**/*.dll", "**/*.so"])
+osJar("jarLinux", "linux", ["windows/**", "macos/**", "**/*.dll", "**/*.dylib"])
+osJar("jarWin", "win", ["macos/**", "linux/**", "**/*.dylib", "**/*.so"])
 
-// Builds a JAR that only includes the files needed to run on Linux, not Windows or macOS.
-// The file size for a Linux-only JAR is about 5MB smaller than a cross-platform JAR.
-tasks.register("jarLinux", Jar) {
-  dependsOn("jar")
-  group("build")
-  jar.archiveFileName.set("${appName}-${projectVersion}-linux.jar")
-  jar.exclude("windows/x86/**", "windows/x64/**", "macos/arm64/**", "macos/x64/**", "**/*.dll", "**/*.dylib",
-    'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
-  dependencies {
-    jar.exclude("windows/x86/**", "windows/x64/**", "macos/arm64/**", "macos/x64/**",
-      'META-INF/INDEX.LIST', 'META-INF/maven/**')
+if(enableProguard == 'true'){
+  // A JDK that ships jmods, for ProGuard's library classes: Gradle's own JDK 25 doesn't
+  def proguardLibJdk = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(21) }
+    .map { it.metadata.installationPath.dir("jmods") }
+  // Shrinks one of the JARs above, e.g. proguardJarWin from jarWin
+  def proguardJar = { String jarTaskName ->
+    tasks.register("proguard${jarTaskName.capitalize()}", proguard.gradle.ProGuardTask) {
+      group("build")
+      injars(tasks.named(jarTaskName, Jar))
+      outjars(layout.buildDirectory.file("libs/${appName}-${projectVersion}-${jarTaskName}-min.jar"))
+      libraryjars(jarfilter: '!**.jar', filter: '!module-info.class', proguardLibJdk)
+      configuration file('proguard-rules.pro')
+      printmapping(layout.buildDirectory.file("proguard/${jarTaskName}-mapping.txt"))
+    }
   }
-}
-
-// Builds a JAR that only includes the files needed to run on Windows, not Linux or macOS.
-// The file size for a Windows-only JAR is about 6MB smaller than a cross-platform JAR.
-tasks.register("jarWin", Jar) {
-  dependsOn("jar")
-  group("build")
-  jar.archiveFileName.set("${appName}-${projectVersion}-win.jar")
-  jar.exclude("macos/arm64/**", "macos/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**", "**/*.dylib", "**/*.so",
-    'META-INF/INDEX.LIST', 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA')
-  dependencies {
-    jar.exclude("macos/arm64/**", "macos/x64/**", "linux/arm32/**", "linux/arm64/**", "linux/x64/**",
-      'META-INF/INDEX.LIST', 'META-INF/maven/**')
-  }
+  ["jar", "jarMac", "jarLinux", "jarWin"].each { proguardJar(it) }
 }
 
 construo {
@@ -321,8 +324,11 @@ construo {
       // Linux does not currently have a way to set the icon on the executable
 
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarLinux")
-
+      if(enableProguard == 'true'){
+        jarTask.set("proguardJarLinux")
+      } else {
+        jarTask.set("jarLinux")
+      }
     }
     register("macM1", Target.MacOs) {
       architecture.set(Target.Architecture.AARCH64)
@@ -336,7 +342,11 @@ construo {
       // Optional: icon for macOS, as an ICNS file
       macIcon.set(project.file("icons/logo.icns"))
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarMac")
+      if(enableProguard == 'true'){
+        jarTask.set("proguardJarMac")
+      } else {
+        jarTask.set("jarMac")
+      }
     }
     register("macX64", Target.MacOs) {
       architecture.set(Target.Architecture.X86_64)
@@ -350,7 +360,11 @@ construo {
       // Optional: icon for macOS, as an ICNS file
       macIcon.set(project.file("icons/logo.icns"))
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarMac")
+      if(enableProguard == 'true'){
+        jarTask.set("proguardJarMac")
+      } else {
+        jarTask.set("jarMac")
+      }
     }
     register("winX64", Target.Windows) {
       architecture.set(Target.Architecture.X86_64)
@@ -364,7 +378,11 @@ construo {
 // Uncomment the next line to show a console when the game runs, to print messages.
       //useConsole.set(true)
       // Removes any files that can't be used by the target OS.
-      jarTask.set("jarWin")
+      if(enableProguard == 'true'){
+        jarTask.set("proguardJarWin")
+      } else {
+        jarTask.set("jarWin")
+      }
     }
   }
 }

@@ -172,7 +172,6 @@ def proguardJar = { String jarTaskName ->
   tasks.register("proguard${jarTaskName.capitalize()}", ProGuardTask) {
     group("build")
     injars(tasks.named(jarTaskName, Jar))
-    // Must be a fixed path: construo 2.4.1 fails if this is derived from the input task
     outjars(layout.buildDirectory.file("libs/${appName}-${version}-${jarTaskName}-min.jar"))
     libraryjars(jarfilter: '!**.jar', filter: '!module-info.class', proguardLibJdk)
     configuration file('proguard-rules.pro')
