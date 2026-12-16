@@ -243,7 +243,7 @@ class Facebook : ThirdPartyExtension() {
 class Dialogs : ThirdPartyExtension() {
   override val id = "dialogs"
   override val repository = Repository.JitPack
-  override val defaultVersion = "2.0.2"
+  override val defaultVersion = "2.1.2"
   override val url = "https://github.com/MRZ07/gdx-dialogs"
   override val group = "com.github.MRZ07.gdx-dialogs"
   override val name = "gdx-dialogs-core"
@@ -347,7 +347,7 @@ class JaciGwt : ThirdPartyExtension() {
 @Extension
 class KotlinxCoroutines : ThirdPartyExtension() {
   override val id = "kotlinxCoroutines"
-  override val defaultVersion = "1.10.2"
+  override val defaultVersion = "1.11.0"
   override val url = "https://kotlinlang.org/docs/coroutines-overview.html"
   override val group = "org.jetbrains.kotlinx"
   override val name = "kotlinx-coroutines-core"
@@ -359,7 +359,7 @@ class KotlinxCoroutines : ThirdPartyExtension() {
 
 /**
  * Simple map generators. Noise4J can be used as a continuous noise generator, but you're better served by
- * joise or make-some-noise in that case. There are also many kinds of map generator in squidlib-util.
+ * joise or cringe in that case. There are also many kinds of map generator in squidlib-util or squidplace.
  * @author czyzby
  */
 @Extension
@@ -385,7 +385,7 @@ class Noise4J : ThirdPartyExtension() {
 @Extension
 class BladeInk : ThirdPartyExtension() {
   override val id = "bladeInk"
-  override val defaultVersion = "1.3.2"
+  override val defaultVersion = "1.3.3"
   override val url = "https://github.com/bladecoder/blade-ink"
   override val group = "com.bladecoder.ink"
   override val name = "blade-ink"
@@ -836,7 +836,7 @@ class ControllerMapping : ThirdPartyExtension() {
 @Extension
 class GdxVfxCore : ThirdPartyExtension() {
   override val id = "gdxVfxCore"
-  override val defaultVersion = "0.5.4"
+  override val defaultVersion = "0.5.5"
   override val url = "https://github.com/crashinvaders/gdx-vfx"
   override val group = "com.crashinvaders.vfx"
   override val name = "gdx-vfx-core"
@@ -859,7 +859,7 @@ class GdxVfxCore : ThirdPartyExtension() {
 @Extension
 class GdxVfxStandardEffects : ThirdPartyExtension() {
   override val id = "gdxVfxEffects"
-  override val defaultVersion = "0.5.4"
+  override val defaultVersion = "0.5.5"
   override val url = "https://github.com/crashinvaders/gdx-vfx"
   override val group = "com.crashinvaders.vfx"
   override val name = "gdx-vfx-effects"
@@ -1002,7 +1002,7 @@ class JBump : ThirdPartyExtension() {
 @Extension
 class CommonsCollections : ThirdPartyExtension() {
   override val id = "commonsCollections"
-  override val defaultVersion = "4.5.0"
+  override val defaultVersion = "4.6.0"
   override val url = "https://commons.apache.org/proper/commons-collections/"
   override val group = "org.apache.commons"
   override val name = "commons-collections4"
