@@ -1056,7 +1056,7 @@ class ForyJson : ThirdPartyExtension() {
 @Extension
 class Kryo : ThirdPartyExtension() {
   override val id = "kryo"
-  override val defaultVersion = "5.6.2"
+  override val defaultVersion = "5.7.1"
   override val url = "https://github.com/EsotericSoftware/kryo"
   override val group = "com.esotericsoftware"
   override val name = "kryo"
@@ -1691,7 +1691,7 @@ class JdkgdxdsInterop : ThirdPartyExtension() {
 class KryoRegExodus : ThirdPartyExtension() {
   override val id = "kryoRegExodus"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.1.22.2"
+  override val defaultVersion = "0.1.22.3"
   override val url = "https://github.com/tommyettinger/kryo-regexodus"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-regexodus"
@@ -1712,7 +1712,7 @@ class KryoRegExodus : ThirdPartyExtension() {
 class KryoDigital : ThirdPartyExtension() {
   override val id = "kryoDigital"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.10.3.2"
+  override val defaultVersion = "0.10.3.3"
   override val url = "https://github.com/tommyettinger/kryo-digital"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-digital"
@@ -1733,7 +1733,7 @@ class KryoDigital : ThirdPartyExtension() {
 class KryoJuniper : ThirdPartyExtension() {
   override val id = "kryoJuniper"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.11.0.2"
+  override val defaultVersion = "0.11.0.3"
   override val url = "https://github.com/tommyettinger/kryo-juniper"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-juniper"
@@ -1755,7 +1755,7 @@ class KryoJuniper : ThirdPartyExtension() {
 class KryoJdkgdxds : ThirdPartyExtension() {
   override val id = "kryoJdkgdxds"
   override val repository = Repository.JitPack
-  override val defaultVersion = "2.1.9.2"
+  override val defaultVersion = "2.1.9.3"
   override val url = "https://github.com/tommyettinger/kryo-jdkgdxds"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-jdkgdxds"
@@ -1777,7 +1777,7 @@ class KryoJdkgdxds : ThirdPartyExtension() {
 class KryoCringe : ThirdPartyExtension() {
   override val id = "kryoCringe"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.3.2.2"
+  override val defaultVersion = "0.3.2.3"
   override val url = "https://github.com/tommyettinger/kryo-cringe"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-cringe"
@@ -1798,7 +1798,7 @@ class KryoCringe : ThirdPartyExtension() {
 class KryoGdcrux : ThirdPartyExtension() {
   override val id = "kryoGdcrux"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.1.2.2"
+  override val defaultVersion = "0.1.2.3"
   override val url = "https://github.com/tommyettinger/kryo-gdcrux"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-gdcrux"
@@ -1819,7 +1819,7 @@ class KryoGdcrux : ThirdPartyExtension() {
 class KryoGand : ThirdPartyExtension() {
   override val id = "kryoGand"
   override val repository = Repository.JitPack
-  override val defaultVersion = "0.3.7.2"
+  override val defaultVersion = "0.3.7.3"
   override val url = "https://github.com/tommyettinger/kryo-gand"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-gand"
@@ -1841,7 +1841,7 @@ class KryoGand : ThirdPartyExtension() {
 class KryoLibgdx : ThirdPartyExtension() {
   override val id = "kryoLibgdx"
   override val repository = Repository.JitPack
-  override val defaultVersion = "1.14.2.2"
+  override val defaultVersion = "1.14.2.3"
   override val url = "https://github.com/tommyettinger/kryo-libgdx"
   override val group = "com.github.tommyettinger"
   override val name = "kryo-libgdx"
