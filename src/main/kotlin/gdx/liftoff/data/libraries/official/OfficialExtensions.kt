@@ -19,7 +19,7 @@
 
 package gdx.liftoff.data.libraries.official
 
-import com.badlogic.gdx.Version
+import gdx.liftoff.config.Configuration
 import gdx.liftoff.data.libraries.Library
 import gdx.liftoff.data.libraries.Repository
 import gdx.liftoff.data.platforms.Android
@@ -37,7 +37,7 @@ import gdx.liftoff.views.Extension
  * Abstract base for official extensions.
  */
 abstract class OfficialExtension : Library {
-  override val defaultVersion = Version.VERSION
+  override val defaultVersion = Configuration.GDX_VERSION
   override val official = true
   override val repository: Repository = Repository.MavenCentral
   override val group = "com.badlogicgames.gdx"

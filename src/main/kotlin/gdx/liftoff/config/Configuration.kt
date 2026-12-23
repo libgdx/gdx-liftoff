@@ -24,6 +24,7 @@ import java.lang.NumberFormatException
  */
 object Configuration {
   const val VERSION = "1.14.2.6-SNAPSHOT"
+  const val GDX_VERSION = "1.14.2"
 
   @JvmStatic
   fun parseJavaVersion(version: String): Double = try {

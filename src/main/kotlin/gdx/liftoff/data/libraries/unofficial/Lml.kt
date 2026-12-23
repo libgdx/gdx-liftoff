@@ -84,10 +84,10 @@ abstract class LmlExtension : Library {
 }
 
 /**
- * Fetches and caches latest gdx-lml libraries version.
+ * Uses the fallback gdx-lml libraries version directly, matching [KtxRepository].
  */
 object LmlRepository : SingleVersionRepository(FALLBACK_VERSION) {
-  override fun fetchLatestVersion(): String? = Repository.MavenCentral.getLatestVersion(DEFAULT_GROUP, "gdx-lml")
+  override fun fetchLatestVersion(): String = FALLBACK_VERSION
 }
 
 /**

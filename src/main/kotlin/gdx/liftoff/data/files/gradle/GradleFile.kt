@@ -19,7 +19,6 @@ package gdx.liftoff.data.files.gradle
 
 import com.badlogic.gdx.files.FileHandle
 import gdx.liftoff.data.files.ProjectFile
-import java.io.File
 
 abstract class GradleFile private constructor(
   override val path: String,
@@ -30,7 +29,7 @@ abstract class GradleFile private constructor(
 
   constructor(projectName: String, fileName: String = "build.gradle") : this(
     if (projectName.isNotEmpty()) {
-      projectName + File.separator
+      "$projectName/"
     } else {
       ""
     } + fileName,

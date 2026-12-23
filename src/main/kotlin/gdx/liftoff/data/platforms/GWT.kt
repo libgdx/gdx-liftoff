@@ -17,7 +17,7 @@
 
 package gdx.liftoff.data.platforms
 
-import com.badlogic.gdx.Gdx
+import gdx.liftoff.data.files.ReplacedContentFile
 import gdx.liftoff.data.files.SourceFile
 import gdx.liftoff.data.files.gradle.GradleFile
 import gdx.liftoff.data.files.path
@@ -193,16 +193,11 @@ ${project.gwtInherits.sortedWith(INHERIT_COMPARATOR).joinToString(separator = "\
     // Copying webapp files:
     addCopiedFile(project, "webapp", "refresh.png")
     project.files.add(
-      SourceFile(
+      ReplacedContentFile(
         projectName = id,
-        fileName = "index.html",
-        sourceFolderPath = "webapp",
-        packageName = "",
-        content =
-          Gdx.files
-            .internal(path("generator", id, "webapp", "index.html"))
-            .readString("UTF8")
-            .replaceFirst("@@libGDX application@@", project.basic.name),
+        path = path("webapp", "index.html"),
+        original = path("generator", id, "webapp", "index.html"),
+        replaceMap = mapOf("@@libGDX application@@" to project.basic.name),
       ),
     )
 
