@@ -37,6 +37,7 @@ public class UserData {
     public static String gwtPluginVersion;
     public static boolean addGuiAssets;
     public static boolean addReadme;
+    public static boolean requiresGL30;
     public static String gradleTasks;
     public static String projectPath;
     public static String androidPath;

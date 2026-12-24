@@ -86,6 +86,10 @@ public class SettingsPanel extends Table implements Panel {
         ImageButton readmeImageButton = addCheck(prop.getProperty("generateReadme"), prop.getProperty("generateReadmeTip"), UserData.addReadme, table);
         onChange(readmeImageButton, () -> UserData.addReadme = readmeImageButton.isChecked());
 
+        //requires GL30
+        ImageButton gl30ImageButton = addCheck(prop.getProperty("requiresGL30"), prop.getProperty("requiresGL30Tip"), UserData.requiresGL30, table);
+        onChange(gl30ImageButton, () -> UserData.requiresGL30 = gl30ImageButton.isChecked());
+
         //add gradle tasks
         row();
         TextButton textButton = new TextButton(prop.getProperty("gradleTasksButton"), skin);

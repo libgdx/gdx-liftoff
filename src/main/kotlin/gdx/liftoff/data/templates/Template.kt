@@ -408,6 +408,9 @@ public class SVMRegistrationFeature implements Feature {
     )
   }
 
+  fun getLwjgl3GL30Config(project: Project): String =
+    if (project.advanced.requiresGL30) "\n        configuration.setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.GL30, 3, 2);" else ""
+
   @Language("java")
   fun getLwjgl3LauncherContent(project: Project): String =
     $$"""package $${project.basic.rootPackage}.lwjgl3;
@@ -442,7 +445,7 @@ public class Lwjgl3Launcher {
 
     private static Lwjgl3ApplicationConfiguration getDefaultConfiguration() {
         Lwjgl3ApplicationConfiguration configuration = new Lwjgl3ApplicationConfiguration();
-        configuration.setTitle("$${project.basic.name}");
+        configuration.setTitle("$${project.basic.name}");$${getLwjgl3GL30Config(project)}
         //// Vsync limits the frames per second to what your hardware can display, and helps eliminate
         //// screen tearing. This setting doesn't always work on Linux, so the line after is a safeguard.
         configuration.useVsync(true);
