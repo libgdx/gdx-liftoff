@@ -150,6 +150,9 @@ class SVMRegistrationFeature : Feature {
     }
 }"""
 
+  override fun getLwjgl3GL30Config(project: Project): String =
+    if (project.advanced.requiresGL30) "\n        setOpenGLEmulation(Lwjgl3ApplicationConfiguration.GLEmulation.GL30, 3, 2)" else ""
+
   @Language("kotlin")
   override fun getLwjgl3LauncherContent(project: Project): String =
     $$"""@file:JvmName("Lwjgl3Launcher")
@@ -178,7 +181,7 @@ fun main() {
     }
 
     Lwjgl3Application($${project.basic.mainClass}(), Lwjgl3ApplicationConfiguration().apply {
-        setTitle("$${project.basic.name}")
+        setTitle("$${project.basic.name}")$${getLwjgl3GL30Config(project)}
         //// Vsync limits the frames per second to what your hardware can display, and helps eliminate
         //// screen tearing. This setting doesn't always work on Linux, so the line after is a safeguard.
         useVsync(true)

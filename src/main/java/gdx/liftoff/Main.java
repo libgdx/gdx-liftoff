@@ -577,6 +577,7 @@ public class Main extends ApplicationAdapter {
         gwtPluginVersion = "2.2.7";
         UserData.addGuiAssets = Boolean.parseBoolean(prop.getProperty("addGuiAssetsDefault"));
         UserData.addReadme = Boolean.parseBoolean(prop.getProperty("addReadmeDefault"));
+        UserData.requiresGL30 = Boolean.parseBoolean(prop.getProperty("requiresGL30Default"));
         // This is set to empty because we don't currently have a way to remove tasks, only add them...
         UserData.gradleTasks = "";//pref.getString("GradleTasks", prop.getProperty("gradleTasksDefault"));
         UserData.projectPath = pref.getString("projectPath", prop.getProperty("projectPathDefault"));
@@ -609,6 +610,7 @@ public class Main extends ApplicationAdapter {
         gwtPluginVersion = "2.2.7";
         UserData.addGuiAssets = Boolean.parseBoolean(prop.getProperty("addGuiAssetsDefault"));
         UserData.addReadme = Boolean.parseBoolean(prop.getProperty("addReadmeDefault"));
+        UserData.requiresGL30 = Boolean.parseBoolean(prop.getProperty("requiresGL30Default"));
         // This is set to empty because we don't currently have a way to remove tasks, only add them...
         UserData.gradleTasks = "";//prop.getProperty("gradleTasksDefault");
         UserData.projectPath = prop.getProperty("projectPathDefault");
@@ -650,6 +652,7 @@ public class Main extends ApplicationAdapter {
         gwtPluginVersion = "2.2.7";
         UserData.addGuiAssets = Boolean.parseBoolean(prop.getProperty("addGuiAssetsDefault"));
         UserData.addReadme = Boolean.parseBoolean(prop.getProperty("addReadmeDefault"));
+        UserData.requiresGL30 = Boolean.parseBoolean(prop.getProperty("requiresGL30Default"));
         // This is set to empty because we don't currently have a way to remove tasks, only add them...
         UserData.gradleTasks = "";//prop.getProperty("gradleTasksDefault");
     }
@@ -736,7 +739,7 @@ public class Main extends ApplicationAdapter {
                     UserData.projectName, UserData.packageName, UserData.mainClassName,
                     Gdx.files.absolute(UserData.projectPath), Gdx.files.absolute(UserData.androidPath));
                 AdvancedProjectData advancedData = new AdvancedProjectData(appVersion, libgdxVersion, javaVersion,
-                    gwtPluginVersion, javaVersion, javaVersion, addGuiAssets, addReadme, tasks, true, 4);
+                    gwtPluginVersion, javaVersion, javaVersion, addGuiAssets, addReadme, tasks, true, 4, requiresGL30);
 
                 LinkedHashMap<String, Platform> platforms = new LinkedHashMap<>(UserData.platforms.size());
                 for (String p : UserData.platforms) {
