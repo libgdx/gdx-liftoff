@@ -142,20 +142,25 @@ class ArtemisOdbSerializerJsonGdx : ThirdPartyExtension() {
 @Extension
 class PixscapeRuntime : ThirdPartyExtension() {
   override val id = "pixscapeRuntime"
-  override val defaultVersion = "0.2.5"
+  override val defaultVersion = "0.5.0"
   override val url = "https://pixscape.games"
   override val group = "games.pixscape"
   override val name = "pixscape-runtime"
 
   override fun initiateDependencies(project: Project) {
     addDependency(project, Core.ID, "$group:$name")
-    addDependency(project, GWT.ID, "$group:$name:sources")
+    addDependency(project, TeaVM.ID, "$group:$name-teavm")
+    addTeaClasspathAsset(project, "\"shaders\"")
+
+    if (project.hasPlatform(TeaVM.ID)) {
+      project.rootGradle.buildDependencies.add("\"games.pixscape:pixscape-teavm-gradle:0.1.0\"")
+      project.rootGradle.plugins.add("games.pixscape.teavm")
+    }
 
     Box2D().initiate(project)
     ArtemisOdbSerializerJsonGdx().initiate(project)
 
     TextraTypist().initiate(project)
-    addGwtInherit(project, "games.pixscape.runtime.PixscapeRuntime")
   }
 }
 
