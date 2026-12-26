@@ -19,10 +19,8 @@
 
 package gdx.liftoff.data.platforms
 
-import com.badlogic.gdx.Files
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.files.FileHandle
 import gdx.liftoff.data.files.CopiedFile
+import gdx.liftoff.data.files.ReplacedContentFile
 import gdx.liftoff.data.files.gradle.GradleFile
 import gdx.liftoff.data.files.path
 import gdx.liftoff.data.project.Project
@@ -143,25 +141,6 @@ class IOSMOE : Platform {
     }
     project.advanced.gradleTasks.add("ios-moe:moeUpdateXcodeSettings")
     project.advanced.gradleTasks.add("ios-moe:copyNatives")
-  }
-}
-
-class ReplacedContentFile(
-  projectName: String = "",
-  path: String,
-  original: String,
-  fileType: Files.FileType = Files.FileType.Internal,
-  private val replaceMap: Map<String, String>,
-) : CopiedFile(
-    projectName,
-    path,
-    original,
-    fileType,
-  ) {
-  override fun save(destination: FileHandle) {
-    var input = Gdx.files.getFileHandle(original, fileType).readString("UTF-8")
-    replaceMap.forEach { (t, u) -> input = input.replace(t, u) }
-    destination.child(path).writeString(input, false, "UTF-8")
   }
 }
 

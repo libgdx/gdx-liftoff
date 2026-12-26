@@ -17,19 +17,9 @@
 
 package gdx.liftoff.data.libraries
 
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.utils.GdxRuntimeException
-import com.badlogic.gdx.utils.JsonReader
-import com.github.kittinunf.fuel.Fuel.get
-
 /**
- * HTTP request timeout when fetching extension versions.
- */
-const val REQUEST_TIMEOUT = 30000
-val json = JsonReader()
-
-/**
- * Interface for the supported Maven repositories. Fetches the latest versions of the registered libraries.
+ * Interface for the supported Maven repositories.
+ * Live version fetching is left as a stub, libraries use their configured default versions.
  */
 interface Repository {
   /** Returns the latest version of "[group]:[name]" artifact in this Maven repository or null if unable to fetch. */
@@ -39,77 +29,23 @@ interface Repository {
   ): String?
 
   /**
-   * Maven Central repository. Fetches version of libraries available through Maven Central or Sonatype OSS.
+   * Maven Central repository.
    */
   object MavenCentral : CachedRepository() {
     override fun fetchLatestVersion(
       group: String,
       name: String,
-    ): String? {
-      val res: String? =
-        try {
-//        fetchVersionFromMvnRepository(group, name)
-          fetchVersionFromMavenCentral(group, name)
-        } catch (_: Exception) {
-          null
-        }
-      return res
-    }
-
-//    private fun fetchVersionFromMvnRepository(group: String, name: String): String {
-//      // MvnRepository is much faster than Maven Central search, but it does not report
-//      // beta versions and release candidates. It is currently non-functional.
-//      val versions = MvnRepositoryApi.create().getArtifactVersions(group, name)
-//      if (versions.isNotEmpty()) {
-//        println("MvnRepository yielded ${versions.first()} when asked for $name")
-//        return versions.first()
-//      }
-//      println("MvnRepository yielded nothing for $name")
-//      throw GdxRuntimeException("Unable to fetch $group:$name version from MVNrepository.")
-//    }
-
-    private fun fetchVersionFromMavenCentral(
-      group: String,
-      name: String,
-    ): String {
-      val response =
-        get(
-          // https://search.maven.org/solrsearch/select?q=g:"com.github.tommyettinger"%20AND%20a:"textratypist"&rows=1&wt=json
-          "https://search.maven.org/solrsearch/select",
-          listOf(
-            // yes, we actually do need the spaces in here.
-            "q" to """g:"$group" AND a:"$name"""",
-            "rows" to "1",
-            "wt" to "json",
-          ),
-        ).timeout(REQUEST_TIMEOUT)
-      val results = json.parse(response.responseString().third.get())["response"]["docs"]
-      if (results.notEmpty()) {
-        val res = results[0].getString("latestVersion")
-        return res
-      }
-      throw GdxRuntimeException("Unable to fetch $group:$name version from Maven Central.")
-    }
+    ): String? = null
   }
 
   /**
-   * JitPack Maven repository. Fetches version of libraries available through JitPack.
+   * JitPack Maven repository.
    */
   object JitPack : CachedRepository() {
     override fun fetchLatestVersion(
       group: String,
       name: String,
-    ): String? =
-      try {
-        val response =
-          get("https://jitpack.io/api/builds/$group/$name/latest")
-            .timeout(REQUEST_TIMEOUT)
-        // removeSurrounding gets rid of some broken version sections resulting from JitPack -SNAPSHOT usage.
-        json.parse(response.responseString().third.get()).getString("version").removeSurrounding("-", "-1")
-      } catch (exception: Exception) {
-        Gdx.app.error("gdx-liftoff", "Unable to perform a HTTP request to JitPack.", exception)
-        null
-      }
+    ): String? = null
   }
 }
 

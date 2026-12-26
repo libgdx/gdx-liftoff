@@ -21,7 +21,6 @@ import com.badlogic.gdx.Files
 import com.badlogic.gdx.Gdx
 import com.badlogic.gdx.files.FileHandle
 import gdx.liftoff.data.platforms.Platform
-import java.io.File
 
 /**
  * Common interface of files generated or copied during project creation.
@@ -46,14 +45,14 @@ open class SourceDirectory(
   val projectName: String,
   sourcePath: String = path("src", "main", "java"),
 ) : ProjectFile {
-  override val path: String = projectName + File.separator + sourcePath
+  override val path: String = "$projectName/$sourcePath"
 
   override fun save(destination: FileHandle) {
     destination.child(path).mkdirs()
   }
 }
 
-fun path(vararg directories: String) = directories.joinToString(separator = File.separator)
+fun path(vararg directories: String) = directories.joinToString(separator = "/")
 
 /**
  * Base class for source files.
@@ -108,11 +107,11 @@ fun toRelativePath(
     return fileName
   }
   return "${if (projectName.isNotBlank()) {
-    projectName + File.separator
+    "$projectName/"
   } else {
     ""
-  }}$sourceFolderPath${File.separator}${if (packageName.isNotBlank()) {
-    packageName.replace('.', File.separatorChar) + File.separator
+  }}$sourceFolderPath/${if (packageName.isNotBlank()) {
+    packageName.replace('.', '/') + "/"
   } else {
     ""
   }}$fileName"
@@ -134,7 +133,7 @@ open class CopiedFile private constructor(
   constructor(projectName: String = "", path: String, original: String, fileType: Files.FileType = Files.FileType.Internal) :
     this(
       if (projectName.isNotEmpty()) {
-        projectName + File.separator
+        "$projectName/"
       } else {
         ""
       } + path,
@@ -144,6 +143,28 @@ open class CopiedFile private constructor(
 
   override fun save(destination: FileHandle) {
     Gdx.files.getFileHandle(original, fileType).copyTo(destination.child(path))
+  }
+}
+
+/**
+ * Copied project resource with literal string substitution applied before saving.
+ */
+class ReplacedContentFile(
+  projectName: String = "",
+  path: String,
+  original: String,
+  fileType: Files.FileType = Files.FileType.Internal,
+  private val replaceMap: Map<String, String>,
+) : CopiedFile(
+    projectName,
+    path,
+    original,
+    fileType,
+  ) {
+  override fun save(destination: FileHandle) {
+    var input = Gdx.files.getFileHandle(original, fileType).readString("UTF-8")
+    replaceMap.forEach { (t, u) -> input = input.replace(t, u) }
+    destination.child(path).writeString(input, false, "UTF-8")
   }
 }
 

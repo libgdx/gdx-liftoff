@@ -17,7 +17,6 @@
 
 package gdx.liftoff.data.project
 
-import com.badlogic.gdx.Files
 import com.badlogic.gdx.scenes.scene2d.utils.UIUtils
 import com.badlogic.gdx.utils.GdxRuntimeException
 import gdx.liftoff.data.files.CopiedFile
@@ -245,8 +244,7 @@ class Project(
             CopiedFile(
               projectName = Assets.ID,
               path = path,
-              original = path,
-              fileType = Files.FileType.Classpath,
+              original = path("generator", "assets", path),
             ),
           )
         }

@@ -21,8 +21,6 @@ import com.badlogic.gdx.files.FileHandle
 import gdx.liftoff.config.Configuration
 import gdx.liftoff.data.languages.Language
 import gdx.liftoff.data.libraries.Library
-import kotlin.reflect.KClass
-import kotlin.reflect.full.primaryConstructor
 
 /** Stores data represented by the main view over the settings section. */
 data class BasicProjectData(
@@ -98,12 +96,12 @@ data class LanguagesData(
   val list: MutableList<Language>,
   val versions: Map<String, String>,
 ) {
-  fun getVersion(id: String): String = versions[id] ?: ""
+  fun getVersion(id: String): String = versions[id] ?: list.find { it.id == id }?.version ?: ""
 
-  inline fun <reified T : Language> addIfMissing() {
-    if (list.any { it is T }) return
-    val `class`: KClass<T> = T::class
-    list.add(`class`.objectInstance ?: `class`.primaryConstructor!!.call())
+  fun addIfMissing(language: Language): Boolean {
+    if (list.any { it.id == language.id }) return false
+    list.add(language)
+    return true
   }
 }
 

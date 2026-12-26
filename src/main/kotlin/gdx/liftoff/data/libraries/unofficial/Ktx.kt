@@ -17,7 +17,6 @@
 
 package gdx.liftoff.data.libraries.unofficial
 
-import com.github.kittinunf.fuel.Fuel.get
 import gdx.liftoff.data.libraries.Library
 import gdx.liftoff.data.libraries.SingleVersionRepository
 import gdx.liftoff.data.libraries.camelCaseToKebabCase
