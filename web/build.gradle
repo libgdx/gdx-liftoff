@@ -1,0 +1,53 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.teavm.gradle.api.JSModuleType
+import org.teavm.gradle.api.OptimizationLevel
+
+plugins {
+  id "org.jetbrains.kotlin.jvm"
+  id "org.teavm" version "0.17.1"
+  id "org.jlleitschuh.gradle.ktlint"
+}
+
+java.sourceCompatibility = JavaVersion.VERSION_17
+java.targetCompatibility = JavaVersion.VERSION_17
+kotlin.compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  // Depend directly on root compiled classes (not the fat desktop JAR or LWJGL/libGDX dependencies).
+  implementation rootProject.sourceSets.main.output
+  implementation "org.jetbrains.kotlin:kotlin-stdlib:$kotlinVersion"
+  implementation teavm.libs.jsoApis
+}
+
+teavm.js {
+  mainClass = "gdx.liftoff.web.LiftoffWeb"
+  moduleType = JSModuleType.ES2015
+  targetFileName = "liftoff-core.js"
+  optimization = OptimizationLevel.BALANCED
+  obfuscated = true
+}
+
+def assembleWebLib = tasks.register("assembleWebLib", Sync) {
+  dependsOn tasks.named("generateJavaScript")
+  into layout.buildDirectory.dir("dist")
+  from(layout.buildDirectory.dir("generated/teavm/js")) {
+    include "liftoff-core.js"
+    include "liftoff-core.js.map"
+  }
+  from("src/main/js")
+  from("src/main/html")
+  from(rootProject.file("src/main/resources/generator")) {
+    into "generator"
+  }
+  from(rootProject.file("src/main/resources/icons")) {
+    into "icons"
+  }
+}
+
+tasks.named("assemble") {
+  dependsOn assembleWebLib
+}

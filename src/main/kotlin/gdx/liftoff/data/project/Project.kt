@@ -17,9 +17,8 @@
 
 package gdx.liftoff.data.project
 
-import com.badlogic.gdx.scenes.scene2d.utils.UIUtils
-import com.badlogic.gdx.utils.GdxRuntimeException
 import gdx.liftoff.data.files.CopiedFile
+import gdx.liftoff.data.files.IoEnvironment
 import gdx.liftoff.data.files.ProjectFile
 import gdx.liftoff.data.files.PropertiesFile
 import gdx.liftoff.data.files.SettingsFile
@@ -101,17 +100,23 @@ class Project(
     }
   }
 
-  fun generate() {
+  fun save(
+    env: IoEnvironment,
+    includeGradleWrapper: Boolean = true,
+  ) {
     addBasicFiles()
     addJvmLanguagesSupport()
     addExtensions()
     template.apply(this)
-    addPlatforms()
+    addPlatforms(env)
     addSkinAssets()
     addReadmeFile()
     addEditorConfig()
-    saveProperties()
-    saveFiles()
+    if (includeGradleWrapper) {
+      addGradleWrapperFiles()
+    }
+    saveProperties(env)
+    saveFiles(env)
   }
 
   private fun addBasicFiles() {
@@ -142,18 +147,18 @@ class Project(
     extensions.thirdPartyExtensions.forEach { it.initiate(this) }
   }
 
-  private fun addPlatforms() {
+  private fun addPlatforms(env: IoEnvironment) {
     platforms.values.forEach { it.initiate(this) }
-    SettingsFile(platforms.values).save(basic.destination)
+    SettingsFile(platforms.values).save(env)
   }
 
-  private fun saveFiles() {
-    rootGradle.save(basic.destination)
-    gradleFiles.values.forEach { it.save(basic.destination) }
-    files.forEach { it.save(basic.destination) }
+  private fun saveFiles(env: IoEnvironment) {
+    rootGradle.save(env)
+    gradleFiles.values.forEach { it.save(env) }
+    files.forEach { it.save(env) }
   }
 
-  private fun saveProperties() {
+  private fun saveProperties(env: IoEnvironment) {
     // Adding libGDX version property:
     properties["gdxVersion"] = advanced.gdxVersion
     // This property can be changed as the created project updates:
@@ -177,7 +182,7 @@ class Project(
       org.gradle.logging.level=quiet
 
       """.trimIndent()
-    PropertiesFile(properties, prepend).save(basic.destination)
+    PropertiesFile(properties, prepend).save(env)
   }
 
   private fun addSkinAssets() {
@@ -327,48 +332,15 @@ trim_trailing_whitespace = false
     return alerts
   }
 
-  fun includeGradleWrapper(
-    logger: ProjectLogger,
-    executeGradleTasks: Boolean = true,
-  ) {
+  private fun addGradleWrapperFiles() {
     arrayOf(
-      "gradlew",
-      "gradlew.bat",
       path("gradle", "gradle-daemon-jvm.properties"),
       path("gradle", "wrapper", "gradle-wrapper.jar"),
       path("gradle", "wrapper", "gradle-wrapper.properties"),
     ).forEach {
-      CopiedFile(path = it, original = path("generator", it)).save(basic.destination)
+      files.add(CopiedFile(path = it, original = path("generator", it)))
     }
-    basic.destination
-      .child("gradlew")
-      .file()
-      .setExecutable(true)
-    basic.destination
-      .child("gradlew.bat")
-      .file()
-      .setExecutable(true)
-    logger.logNls("copyGradle")
-    val gradleTasks: MutableList<String> = advanced.gradleTasks
-    if (executeGradleTasks && gradleTasks.isNotEmpty()) {
-      logger.logNls("runningGradleTasks")
-      val commands: Array<String> = determineGradleCommand() + gradleTasks
-      logger.log(commands.joinToString(separator = " "))
-      val process = ProcessBuilder(*commands)
-        .directory(basic.destination.file())
-        .inheritIO()
-        .start()
-      if (process.waitFor() != 0) throw GdxRuntimeException("Gradle process ended with non-zero value.")
-    }
+    files.add(CopiedFile(path = "gradlew", original = path("generator", "gradlew"), executable = true))
+    files.add(CopiedFile(path = "gradlew.bat", original = path("generator", "gradlew.bat"), executable = true))
   }
-
-  private fun determineGradleCommand(): Array<String> =
-    if (UIUtils.isWindows) arrayOf("cmd", "/c", "gradlew")
-    else arrayOf("./gradlew")
-}
-
-interface ProjectLogger {
-  fun log(message: String)
-
-  fun logNls(bundleLine: String)
 }
