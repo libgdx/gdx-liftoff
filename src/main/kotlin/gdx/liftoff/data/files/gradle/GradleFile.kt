@@ -17,7 +17,7 @@
 
 package gdx.liftoff.data.files.gradle
 
-import com.badlogic.gdx.files.FileHandle
+import gdx.liftoff.data.files.IoEnvironment
 import gdx.liftoff.data.files.ProjectFile
 
 abstract class GradleFile private constructor(
@@ -64,8 +64,8 @@ abstract class GradleFile private constructor(
    */
   fun addSpecialDependency(dependency: String) = specialDependencies.add(dependency)
 
-  override fun save(destination: FileHandle) {
-    destination.child(path).writeString(getContent(), false, "UTF-8")
+  override fun save(env: IoEnvironment) {
+    env.writeText(path, getContent())
   }
 
   abstract fun getContent(): String

@@ -68,7 +68,7 @@ class Android : Platform {
         sourceFolderPath = "",
         packageName = "",
         fileName = "local.properties",
-        content = "# Location of the Android SDK:\nsdk.dir=${project.basic.androidSdk}",
+        content = "# Location of the Android SDK:\nsdk.dir=${project.basic.androidSdk.replace('\\', '/')}",
       ),
     )
     project.files.add(

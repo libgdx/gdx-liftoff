@@ -17,7 +17,6 @@
 
 package gdx.liftoff.data.project
 
-import com.badlogic.gdx.files.FileHandle
 import gdx.liftoff.config.Configuration
 import gdx.liftoff.data.languages.Language
 import gdx.liftoff.data.libraries.Library
@@ -27,8 +26,7 @@ data class BasicProjectData(
   val name: String,
   val rootPackage: String,
   val mainClass: String,
-  val destination: FileHandle,
-  val androidSdk: FileHandle,
+  val androidSdk: String = "",
 )
 
 /** Stores data represented by the advanced settings view. */

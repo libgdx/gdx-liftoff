@@ -19,11 +19,6 @@
 
 package gdx.liftoff
 
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.Version
-import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Files
-import com.badlogic.gdx.files.FileHandle
-import com.badlogic.gdx.utils.GdxNativesLoader
 import gdx.liftoff.config.Configuration
 import gdx.liftoff.data.languages.Java
 import gdx.liftoff.data.languages.Kotlin
@@ -51,11 +46,11 @@ import gdx.liftoff.data.project.BasicProjectData
 import gdx.liftoff.data.project.ExtensionsData
 import gdx.liftoff.data.project.LanguagesData
 import gdx.liftoff.data.project.Project
-import gdx.liftoff.data.project.ProjectLogger
 import gdx.liftoff.data.templates.Template
 import gdx.liftoff.data.templates.official.ClassicTemplate
 import gdx.liftoff.data.templates.official.KotlinClassicTemplate
 import gdx.liftoff.data.templates.unofficial.KtxTemplate
+import gdx.liftoff.io.DesktopIoEnvironment
 import java.io.File
 import java.util.Optional
 import kotlin.system.exitProcess
@@ -177,22 +172,19 @@ fun getPreset(name: String?): Preset = when {
 }
 
 fun main(arguments: Array<String>) {
-  GdxNativesLoader.load()
-  Gdx.files = Lwjgl3Files()
   val preset: Preset = getPreset(arguments.lastOrNull())
-  val officialExtensions: Optional<List<Library>> = Optional.empty()
+  val destination = File("build/dist/sample")
   val basicData = BasicProjectData(
     name = preset.projectName,
     rootPackage = preset.rootPackage,
     mainClass = "Main",
-    destination = FileHandle(File("build/dist/sample")),
-    androidSdk = FileHandle(File("."))
+    androidSdk = File(".").path,
   )
   val defaultJavaVersion: String = Java.version
   val defaultGwtVersion = "2.2.7"
   val advancedData = AdvancedProjectData(
     version = Configuration.VERSION,
-    gdxVersion = Version.VERSION,
+    gdxVersion = Configuration.GDX_VERSION,
     javaVersion = defaultJavaVersion,
     gwtPluginVersion = defaultGwtVersion,
     serverJavaVersion = defaultJavaVersion,
@@ -203,7 +195,7 @@ fun main(arguments: Array<String>) {
   )
   val extensions = ExtensionsData(
     officialExtensions = preset.officialExtensions.orElse(emptyList()),
-    thirdPartyExtensions = preset.thirdPartyExtensions
+    thirdPartyExtensions = preset.thirdPartyExtensions,
   )
 
   val project = Project(
@@ -212,16 +204,8 @@ fun main(arguments: Array<String>) {
     platforms = preset.platforms.associateBy(Platform::id),
     languages = preset.languagesData,
     extensions = extensions,
-    template = preset.template
+    template = preset.template,
   )
-  project.generate()
-  project.includeGradleWrapper(NullLogger, executeGradleTasks = false)
+  project.save(DesktopIoEnvironment(destination))
   exitProcess(0)
-}
-
-/** No-op logger for interfacing with the project generator. */
-object NullLogger : ProjectLogger {
-  override fun log(message: String) = Unit
-
-  override fun logNls(bundleLine: String) = Unit
 }

@@ -17,10 +17,30 @@
 
 package gdx.liftoff.data.files
 
-import com.badlogic.gdx.Files
-import com.badlogic.gdx.Gdx
-import com.badlogic.gdx.files.FileHandle
 import gdx.liftoff.data.platforms.Platform
+
+/**
+ * Abstraction over reading static generator resources and writing generated project files.
+ */
+interface IoEnvironment {
+  fun readBytes(resourcePath: String): ByteArray
+
+  fun readText(resourcePath: String): String = readBytes(resourcePath).decodeToString()
+
+  fun writeDirectory(path: String)
+
+  fun writeText(
+    path: String,
+    content: String,
+    executable: Boolean = false,
+  )
+
+  fun writeBytes(
+    path: String,
+    bytes: ByteArray,
+    executable: Boolean = false,
+  )
+}
 
 /**
  * Common interface of files generated or copied during project creation.
@@ -32,10 +52,9 @@ interface ProjectFile {
   val path: String
 
   /**
-   * Saves the file at the chosen location.
-   * @param destination project root folder.
+   * Writes this project file using [env].
    */
-  fun save(destination: FileHandle)
+  fun save(env: IoEnvironment)
 }
 
 /**
@@ -47,8 +66,8 @@ open class SourceDirectory(
 ) : ProjectFile {
   override val path: String = "$projectName/$sourcePath"
 
-  override fun save(destination: FileHandle) {
-    destination.child(path).mkdirs()
+  override fun save(env: IoEnvironment) {
+    env.writeDirectory(path)
   }
 }
 
@@ -92,8 +111,8 @@ open class SourceFile private constructor(
       },
     )
 
-  override fun save(destination: FileHandle) {
-    destination.child(path).writeString(content, false, "UTF-8")
+  override fun save(env: IoEnvironment) {
+    env.writeText(path, content)
   }
 }
 
@@ -123,14 +142,15 @@ fun toRelativePath(
 open class CopiedFile private constructor(
   override val path: String,
   val original: String,
-  val fileType: Files.FileType,
+  val executable: Boolean = false,
 ) : ProjectFile {
   /**
    * @param projectName name of the project which should contain the file.
    * @param path relative path inside the project with the exact file location.
    * @param original internal path to the resource.
+   * @param executable true if the generated file should have executable permissions.
    */
-  constructor(projectName: String = "", path: String, original: String, fileType: Files.FileType = Files.FileType.Internal) :
+  constructor(projectName: String = "", path: String, original: String, executable: Boolean = false) :
     this(
       if (projectName.isNotEmpty()) {
         "$projectName/"
@@ -138,11 +158,11 @@ open class CopiedFile private constructor(
         ""
       } + path,
       original,
-      fileType,
+      executable,
     )
 
-  override fun save(destination: FileHandle) {
-    Gdx.files.getFileHandle(original, fileType).copyTo(destination.child(path))
+  override fun save(env: IoEnvironment) {
+    env.writeBytes(path, env.readBytes(original), executable)
   }
 }
 
@@ -153,18 +173,18 @@ class ReplacedContentFile(
   projectName: String = "",
   path: String,
   original: String,
-  fileType: Files.FileType = Files.FileType.Internal,
   private val replaceMap: Map<String, String>,
+  executable: Boolean = false,
 ) : CopiedFile(
     projectName,
     path,
     original,
-    fileType,
+    executable,
   ) {
-  override fun save(destination: FileHandle) {
-    var input = Gdx.files.getFileHandle(original, fileType).readString("UTF-8")
-    replaceMap.forEach { (t, u) -> input = input.replace(t, u) }
-    destination.child(path).writeString(input, false, "UTF-8")
+  override fun save(env: IoEnvironment) {
+    var content = env.readText(original)
+    replaceMap.forEach { (from, to) -> content = content.replace(from, to) }
+    env.writeText(path, content, executable)
   }
 }
 
@@ -177,9 +197,9 @@ class PropertiesFile(
 ) : ProjectFile {
   override val path = "gradle.properties"
 
-  override fun save(destination: FileHandle) {
+  override fun save(env: IoEnvironment) {
     val content = prepend + properties.map { it.key + "=" + it.value }.joinToString(separator = "\n", postfix = "\n")
-    destination.child(path).writeString(content, false, "UTF-8")
+    env.writeText(path, content)
   }
 }
 
@@ -191,7 +211,7 @@ class SettingsFile(
 ) : ProjectFile {
   override val path = "settings.gradle"
 
-  override fun save(destination: FileHandle) {
+  override fun save(env: IoEnvironment) {
     val content =
       platforms.joinToString(
         prefix =
@@ -206,6 +226,6 @@ include """,
         separator = ", ",
         postfix = "\n",
       ) { "'${it.id}'" }
-    destination.child(path).writeString(content, false, "UTF-8")
+    env.writeText(path, content)
   }
 }
