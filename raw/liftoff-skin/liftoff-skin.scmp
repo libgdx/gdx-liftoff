@@ -4235,7 +4235,7 @@ jsonData: {
 		{
 			class: com.ray3k.skincomposer.data.FreeTypeFontData
 			name: font-button-big
-			file: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin_data/DINish-Expanded-Heavy.ttf
+			file: liftoff-skin_data/DINish-Expanded-Heavy.ttf
 			previewTTF: IBMPlexSerif-Medium
 			useCustomSerializer: true
 			size: 41
@@ -4264,7 +4264,7 @@ jsonData: {
 		{
 			class: com.ray3k.skincomposer.data.FreeTypeFontData
 			name: font-button-mid
-			file: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin_data/DINish-Expanded-Heavy.ttf
+			file: liftoff-skin_data/DINish-Expanded-Heavy.ttf
 			previewTTF: IBMPlexSerif-Medium
 			useCustomSerializer: true
 			size: 32
@@ -4293,7 +4293,7 @@ jsonData: {
 		{
 			class: com.ray3k.skincomposer.data.FreeTypeFontData
 			name: font-button-small
-			file: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin_data/DINish-Expanded-Heavy.ttf
+			file: liftoff-skin_data/DINish-Expanded-Heavy.ttf
 			previewTTF: IBMPlexSerif-Medium
 			useCustomSerializer: true
 			size: 26
@@ -4322,7 +4322,7 @@ jsonData: {
 		{
 			class: com.ray3k.skincomposer.data.FreeTypeFontData
 			name: font-label
-			file: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin_data/DINish-Regular.ttf
+			file: liftoff-skin_data/DINish-Regular.ttf
 			previewTTF: IBMPlexSerif-Medium
 			useCustomSerializer: true
 			size: 21
@@ -4351,7 +4351,7 @@ jsonData: {
 		{
 			class: com.ray3k.skincomposer.data.FreeTypeFontData
 			name: font-label-header
-			file: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin_data/DINish-Regular.ttf
+			file: liftoff-skin_data/DINish-Regular.ttf
 			previewTTF: IBMPlexSerif-Medium
 			useCustomSerializer: true
 			size: 35
@@ -4380,7 +4380,7 @@ jsonData: {
 		{
 			class: com.ray3k.skincomposer.data.FreeTypeFontData
 			name: font-label-tooltip
-			file: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin_data/DINish-Regular.ttf
+			file: liftoff-skin_data/DINish-Regular.ttf
 			previewTTF: IBMPlexSerif-Medium
 			useCustomSerializer: true
 			size: 16
@@ -9317,7 +9317,7 @@ preferences: {
 	}
 	last-import-export-path: {
 		class: java.lang.String
-		value: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/export/skin.json
+		value: export/skin.json
 	}
 	resources-relative: {
 		class: java.lang.Boolean
