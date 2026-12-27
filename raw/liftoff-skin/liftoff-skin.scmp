@@ -9328,7 +9328,7 @@ preferences: {
 		value: 30
 	}
 }
-saveFile: C:/d/GitHub/gdx-liftoff/raw/liftoff-skin/liftoff-skin.scmp
+saveFile: liftoff-skin.scmp
 version: 65
 sceneComposer: null
 }
