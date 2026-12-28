@@ -2,354 +2,344 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>gdx-liftoff (web)</title>
-  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GDX-LIFTOFF. A setup tool for libGDX Gradle projects</title>
+  <link rel="stylesheet" href="https://libgdx.com/assets/css/main.css">
+  <style>
+    .wide2 .page {
+      max-width: 1200px;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 5fr) minmax(320px, 6fr);
+      gap: 2rem 3rem;
+      align-items: start;
+    }
+    .workspace > * {
+      min-width: 0;
+    }
+    .extensions-scroll {
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 0.35rem;
+    }
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+  <script type="module" src="./app.js"></script>
 </head>
-<body>
-  <h1>gdx-liftoff</h1>
+<body class="wide2">
+  <div class="masthead">
+    <div class="masthead__inner-wrap">
+      <div class="masthead__menu">
+        <nav id="site-nav" class="greedy-nav" aria-label="External links">
+          <a class="site-title" href="./">
+            gdx-liftoff
+            <span class="site-subtitle">Project generator for libGDX</span>
+          </a>
+          <ul class="visible-links">
+            <li class="masthead__menu-item">
+              <a href="https://libgdx.com/" target="_blank" rel="noopener noreferrer">libgdx.com</a>
+            </li>
+            <li class="masthead__menu-item">
+              <a href="https://libgdx.com/wiki/" target="_blank" rel="noopener noreferrer">Wiki</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+    </div>
+  </div>
 
-  <form id="liftoff-form">
-    <fieldset>
-      <legend>Project</legend>
-      <p>
-        <label>Project Name: <input type="text" name="name"></label>
-      </p>
-      <p>
-        <label>Root Package: <input type="text" name="rootPackage"></label>
-      </p>
-      <p>
-        <label>Main Class: <input type="text" name="mainClass"></label>
-      </p>
-      <p>
-        <label>Android SDK Path: <input type="text" name="androidSdk"></label>
-      </p>
-    </fieldset>
+  <div class="initial-content">
+    <div id="main" role="main" x-data="liftoffApp">
+      <article class="page">
+        <div class="page__inner-wrap">
+          <section class="page__content">
+            <template x-if="!ready">
+              <p class="notice">Loading catalog...</p>
+            </template>
 
-    <fieldset>
-      <legend>Platforms</legend>
-      <div id="platforms-container"></div>
-    </fieldset>
+            <template x-if="ready">
+              <form @submit.prevent="generate" @input="persist" @change="persist" novalidate>
+                <div class="workspace">
+                  <div>
+                    <fieldset>
+                      <legend><h2 class="no-top-margin">Project</h2></legend>
 
-    <fieldset>
-      <legend>Languages</legend>
-      <div id="languages-container"></div>
-    </fieldset>
+                  <div class="form-group">
+                    <label for="f-name"><strong>Name</strong></label>
+                    <input
+                      id="f-name"
+                      type="text"
+                      x-model="config.name"
+                      :aria-invalid="validation.errors.name ? 'true' : 'false'"
+                    >
+                    <p class="notice--danger" x-show="validation.errors.name" x-text="validation.errors.name"></p>
+                  </div>
 
-    <fieldset>
-      <legend>Template</legend>
-      <p>
-        <label>
-          Template:
-          <select name="template" id="template-select"></select>
-        </label>
-      </p>
-    </fieldset>
+                  <div class="form-group">
+                    <label for="f-pkg"><strong>Package</strong></label>
+                    <input
+                      id="f-pkg"
+                      type="text"
+                      x-model="config.rootPackage"
+                      :aria-invalid="validation.errors.rootPackage ? 'true' : 'false'"
+                    >
+                    <p class="notice--danger" x-show="validation.errors.rootPackage" x-text="validation.errors.rootPackage"></p>
+                  </div>
 
-    <fieldset>
-      <legend>Official Extensions</legend>
-      <p>
-        <select name="officialExtensions" id="official-extensions" multiple size="8"></select>
-      </p>
-    </fieldset>
+                  <div class="form-group">
+                    <label for="f-main"><strong>Main class</strong></label>
+                    <input
+                      id="f-main"
+                      type="text"
+                      x-model="config.mainClass"
+                      :aria-invalid="validation.errors.mainClass ? 'true' : 'false'"
+                    >
+                    <p class="notice--danger" x-show="validation.errors.mainClass" x-text="validation.errors.mainClass"></p>
+                  </div>
 
-    <fieldset>
-      <legend>Third-Party Extensions</legend>
-      <p>
-        <select name="thirdPartyExtensions" id="third-party-extensions" multiple size="12"></select>
-      </p>
-    </fieldset>
+                  <div class="form-group">
+                    <label for="f-template"><strong>Template</strong></label>
+                    <select id="f-template" x-model="config.template">
+                      <template x-for="tmpl in catalog.templates" :key="tmpl.id">
+                        <option :value="tmpl.id" x-text="tmpl.label"></option>
+                      </template>
+                    </select>
+                    <small class="help-block" x-text="selectedTemplateDescription"></small>
+                  </div>
 
-    <fieldset>
-      <legend>Options</legend>
-      <p>
-        <label>Version: <input type="text" name="version"></label>
-      </p>
-      <p>
-        <label>libGDX Version: <input type="text" name="gdxVersion"></label>
-      </p>
-      <p>
-        <label>Java Version: <input type="text" name="javaVersion"></label>
-      </p>
-      <p>
-        <label><input type="checkbox" name="generateSkin"> Add GUI assets (skin)</label><br>
-        <label><input type="checkbox" name="generateReadme"> Generate README.md</label><br>
-        <label><input type="checkbox" name="generateEditorConfig"> Generate .editorconfig</label><br>
-        <label><input type="checkbox" name="requiresGL30"> Requires GL 3.0</label><br>
-        <label><input type="checkbox" name="includeGradleWrapper"> Include Gradle wrapper</label>
-      </p>
-    </fieldset>
+                  <div class="form-group">
+                    <label><strong>Languages</strong></label>
+                    <div>
+                      <template x-for="lang in catalog.languages" :key="lang.id">
+                        <label class="checkbox inline">
+                          <input type="checkbox" :value="lang.id" x-model="config.languages">
+                          <span x-text="lang.label"></span>
+                          <small class="help-inline" x-text="lang.version"></small>
+                        </label>
+                      </template>
+                    </div>
+                  </div>
+                </fieldset>
 
-    <p>
-      <button type="submit" id="generate-btn">Generate ZIP</button>
-      <button type="button" id="reset-btn">Reset to defaults</button>
-    </p>
-  </form>
+                <fieldset>
+                  <legend><h2>Platforms</h2></legend>
 
-  <p id="status"></p>
+                  <template x-for="p in primaryPlatforms" :key="p.id">
+                    <label class="checkbox">
+                      <input type="checkbox" :value="p.id" x-model="config.platforms" :disabled="p.required">
+                      <strong x-text="p.label"></strong>
+                      <small class="help-block" x-text="p.description"></small>
+                    </label>
+                  </template>
 
-  <details open>
-    <summary id="preview-summary">Project Preview</summary>
-    <pre id="preview-tree"></pre>
-  </details>
+                  <p>
+                    <button
+                      type="button"
+                      class="btn btn--inverse btn--small"
+                      @click="showMorePlatforms = !showMorePlatforms"
+                      :aria-expanded="showMorePlatforms"
+                    >
+                      <span x-text="showMorePlatforms ? 'Hide more platforms' : `More platforms (${extraPlatforms.length})`"></span>
+                    </button>
+                    <span
+                      class="tools__item-tag"
+                      x-show="!showMorePlatforms && extraPlatformsSelectedCount > 0"
+                      x-text="`${extraPlatformsSelectedCount} selected`"
+                    ></span>
+                  </p>
 
-  <script type="module">
-    import { getCatalog, previewProject, generateZip } from "./liftoff.js";
+                  <div x-show="showMorePlatforms">
+                    <template x-for="p in extraPlatforms" :key="p.id">
+                      <label class="checkbox">
+                        <input type="checkbox" :value="p.id" x-model="config.platforms">
+                        <strong x-text="p.label"></strong>
+                        <small class="help-block" x-text="p.description"></small>
+                      </label>
+                    </template>
+                  </div>
+                </fieldset>
 
-    const STORAGE_KEY = "gdx-liftoff-web-settings";
+                <fieldset>
+                  <legend><h2>Options</h2></legend>
 
-    const catalog = getCatalog();
-    const form = document.getElementById("liftoff-form");
-    const platformsContainer = document.getElementById("platforms-container");
-    const languagesContainer = document.getElementById("languages-container");
-    const templateSelect = document.getElementById("template-select");
-    const officialSelect = document.getElementById("official-extensions");
-    const thirdPartySelect = document.getElementById("third-party-extensions");
-    const generateBtn = document.getElementById("generate-btn");
-    const resetBtn = document.getElementById("reset-btn");
-    const statusEl = document.getElementById("status");
-    const previewSummary = document.getElementById("preview-summary");
-    const previewTreeEl = document.getElementById("preview-tree");
+                  <p>
+                    <button
+                      type="button"
+                      class="btn btn--inverse btn--small"
+                      @click="showMoreOptions = !showMoreOptions"
+                      :aria-expanded="showMoreOptions"
+                    >
+                      <span x-text="showMoreOptions ? 'Hide options' : 'Show options'"></span>
+                    </button>
+                    <span
+                      class="btn btn--danger btn--small"
+                      x-show="!showMoreOptions && validation.errors.javaVersion"
+                    >!</span>
+                  </p>
 
-    function populateCatalogControls() {
-      for (const p of catalog.platforms) {
-        const label = document.createElement("label");
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.name = "platforms";
-        cb.value = p.id;
-        if (p.id === "core") {
-          cb.checked = true;
-          cb.disabled = true;
-        }
-        label.appendChild(cb);
-        label.appendChild(document.createTextNode(` ${p.id} - ${p.description}`));
-        platformsContainer.appendChild(label);
-        platformsContainer.appendChild(document.createElement("br"));
-      }
+                  <div x-show="showMoreOptions">
+                    <div class="form-group">
+                      <label for="f-version"><strong>App version</strong></label>
+                      <input id="f-version" type="text" x-model="config.version">
+                    </div>
 
-      for (const lang of catalog.languages) {
-        const label = document.createElement("label");
-        const cb = document.createElement("input");
-        cb.type = "checkbox";
-        cb.name = "languages";
-        cb.value = lang.id;
-        label.appendChild(cb);
-        label.appendChild(document.createTextNode(` ${lang.id} (${lang.version})`));
-        languagesContainer.appendChild(label);
-        languagesContainer.appendChild(document.createElement("br"));
-      }
+                    <div class="form-group">
+                      <label for="f-gdx"><strong>libGDX version</strong></label>
+                      <input id="f-gdx" type="text" x-model="config.gdxVersion">
+                    </div>
 
-      for (const tmpl of catalog.templates) {
-        const opt = document.createElement("option");
-        opt.value = tmpl.id;
-        opt.textContent = `${tmpl.id} - ${tmpl.description}`;
-        templateSelect.appendChild(opt);
-      }
+                    <div class="form-group">
+                      <label for="f-java"><strong>Java version</strong></label>
+                      <input
+                        id="f-java"
+                        type="text"
+                        x-model="config.javaVersion"
+                        :aria-invalid="validation.errors.javaVersion ? 'true' : undefined"
+                      >
+                      <p class="notice--danger" x-show="validation.errors.javaVersion" x-text="validation.errors.javaVersion"></p>
+                    </div>
 
-      for (const ext of catalog.officialExtensions) {
-        const opt = document.createElement("option");
-        opt.value = ext.id;
-        opt.textContent = `${ext.name} (${ext.version})`;
-        officialSelect.appendChild(opt);
-      }
+                    <div class="form-group">
+                      <label for="f-sdk"><strong>Android SDK</strong></label>
+                      <input id="f-sdk" type="text" x-model="config.androidSdk" placeholder="/path/to/android-sdk (optional)">
+                    </div>
 
-      for (const ext of catalog.thirdPartyExtensions) {
-        const opt = document.createElement("option");
-        opt.value = ext.id;
-        opt.textContent = `${ext.name} (${ext.version})`;
-        thirdPartySelect.appendChild(opt);
-      }
-    }
+                    <div class="form-group">
+                      <label><strong>Extras</strong></label>
+                      <label class="checkbox">
+                        <input type="checkbox" x-model="config.generateSkin">
+                        Add GUI assets (skin)
+                      </label>
+                      <label class="checkbox">
+                        <input type="checkbox" x-model="config.generateReadme">
+                        Generate README.md
+                      </label>
+                      <label class="checkbox">
+                        <input type="checkbox" x-model="config.generateEditorConfig">
+                        Generate .editorconfig
+                      </label>
+                      <label class="checkbox">
+                        <input type="checkbox" x-model="config.requiresGL30">
+                        Requires GL 3.0
+                      </label>
+                      <label class="checkbox">
+                        <input type="checkbox" x-model="config.includeGradleWrapper">
+                        Include Gradle wrapper
+                      </label>
+                    </div>
+                  </div>
+                </fieldset>
+                  </div>
 
-    function loadSettings() {
-      const defaults = catalog.defaults;
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return { ...defaults };
-        const parsed = JSON.parse(raw);
-        if (parsed && typeof parsed === "object") {
-          return { ...defaults, ...parsed };
-        }
-      } catch (_err) {
-        // Ignore storage or JSON errors and fall back to defaults.
-      }
-      return { ...defaults };
-    }
+                  <div>
+                <fieldset>
+                  <legend>
+                    <h2 class="no-top-margin">
+                      Official Extensions
+                      <small class="taxonomy__count" x-text="`(${config.officialExtensions.length})`"></small>
+                    </h2>
+                  </legend>
 
-    function saveSettings(config) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(config));
-      } catch (_err) {
-        // Ignore quota / private-mode storage errors.
-      }
-    }
+                  <template x-for="ext in catalog.officialExtensions" :key="ext.id">
+                    <label class="checkbox">
+                      <input type="checkbox" :value="ext.id" x-model="config.officialExtensions">
+                      <strong x-text="ext.label"></strong>
+                      <small class="help-inline" x-text="ext.version"></small>
+                      <template x-if="ext.url">
+                        <a class="ico-ext small" :href="ext.url" target="_blank" rel="noopener noreferrer" :title="`Open ${ext.label} website`">↗</a>
+                      </template>
+                      <small class="help-block" x-text="ext.description"></small>
+                    </label>
+                  </template>
+                </fieldset>
 
-    function applyConfigToForm(config) {
-      form.elements.name.value = config.name ?? "";
-      form.elements.rootPackage.value = config.rootPackage ?? "";
-      form.elements.mainClass.value = config.mainClass ?? "";
-      form.elements.androidSdk.value = config.androidSdk ?? "";
-      form.elements.version.value = config.version ?? "";
-      form.elements.gdxVersion.value = config.gdxVersion ?? "";
-      form.elements.javaVersion.value = config.javaVersion ?? "";
+                <fieldset>
+                  <legend>
+                    <h2>
+                      Third-Party Extensions
+                      <small class="taxonomy__count" x-text="`(${config.thirdPartyExtensions.length} of ${catalog.thirdPartyExtensions.length})`"></small>
+                    </h2>
+                  </legend>
 
-      form.elements.generateSkin.checked = Boolean(config.generateSkin);
-      form.elements.generateReadme.checked = Boolean(config.generateReadme);
-      form.elements.generateEditorConfig.checked = Boolean(config.generateEditorConfig);
-      form.elements.requiresGL30.checked = Boolean(config.requiresGL30);
-      form.elements.includeGradleWrapper.checked = Boolean(config.includeGradleWrapper);
+                  <div class="form-group">
+                    <input
+                      type="search"
+                      x-model="extensionQuery"
+                      placeholder="Filter extensions by name, description, or keyword (ecs, ui, physics...)"
+                      aria-label="Filter third-party extensions"
+                    >
+                    <label class="checkbox">
+                      <input type="checkbox" x-model="showSelectedOnly">
+                      Selected only
+                    </label>
+                  </div>
 
-      const platformSet = new Set(Array.isArray(config.platforms) ? config.platforms : []);
-      platformSet.add("core");
-      for (const cb of platformsContainer.querySelectorAll('input[name="platforms"]')) {
-        cb.checked = platformSet.has(cb.value);
-      }
+                  <div class="extensions-scroll">
+                    <template x-if="filteredThirdParty.length === 0">
+                      <p class="notice">No extensions match your filter.</p>
+                    </template>
 
-      const languageSet = new Set(Array.isArray(config.languages) ? config.languages : []);
-      for (const cb of languagesContainer.querySelectorAll('input[name="languages"]')) {
-        cb.checked = languageSet.has(cb.value);
-      }
+                    <template x-for="ext in filteredThirdParty" :key="ext.id">
+                      <label class="checkbox">
+                        <input type="checkbox" :value="ext.id" x-model="config.thirdPartyExtensions">
+                        <strong x-text="ext.label"></strong>
+                        <small class="help-inline" x-text="ext.version"></small>
+                        <template x-if="ext.url">
+                          <a class="ico-ext small" :href="ext.url" target="_blank" rel="noopener noreferrer" :title="`Open ${ext.label} website`">↗</a>
+                        </template>
+                        <small class="help-block" x-text="ext.description"></small>
+                      </label>
+                    </template>
+                  </div>
+                </fieldset>
+                  </div>
+                </div>
 
-      templateSelect.value = config.template ?? catalog.defaults.template;
-      if (!templateSelect.value && templateSelect.options.length > 0) {
-        templateSelect.selectedIndex = 0;
-      }
+                <hr>
 
-      const officialSet = new Set(
-        Array.isArray(config.officialExtensions) ? config.officialExtensions : [],
-      );
-      for (const opt of officialSelect.options) {
-        opt.selected = officialSet.has(opt.value);
-      }
+                <div class="form-group">
+                  <button
+                    type="submit"
+                    class="btn btn--info btn--large"
+                    :class="{ 'btn--disabled': !validation.valid || generating }"
+                    :disabled="!validation.valid || generating"
+                  >
+                    <span x-text="generating ? 'Generating...' : 'Generate ZIP'"></span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--inverse btn--large"
+                    :class="{ 'btn--disabled': generating }"
+                    @click="resetDefaults"
+                    :disabled="generating"
+                  >
+                    Reset
+                  </button>
+                </div>
 
-      const thirdPartySet = new Set(
-        Array.isArray(config.thirdPartyExtensions) ? config.thirdPartyExtensions : [],
-      );
-      for (const opt of thirdPartySelect.options) {
-        opt.selected = thirdPartySet.has(opt.value);
-      }
-    }
+                <p
+                  :class="statusIsError ? 'notice--danger' : 'notice--info'"
+                  x-show="status"
+                  x-text="status"
+                  role="status"
+                ></p>
+              </form>
+            </template>
+          </section>
+        </div>
+      </article>
+    </div>
+  </div>
 
-    function readConfigFromForm() {
-      const platforms = ["core"];
-      for (const cb of platformsContainer.querySelectorAll('input[name="platforms"]')) {
-        if (cb.checked && cb.value !== "core") {
-          platforms.push(cb.value);
-        }
-      }
-
-      const languages = [];
-      for (const cb of languagesContainer.querySelectorAll('input[name="languages"]')) {
-        if (cb.checked) {
-          languages.push(cb.value);
-        }
-      }
-
-      const officialExtensions = Array.from(officialSelect.selectedOptions).map((o) => o.value);
-      const thirdPartyExtensions = Array.from(thirdPartySelect.selectedOptions).map((o) => o.value);
-
-      return {
-        name: form.elements.name.value,
-        rootPackage: form.elements.rootPackage.value,
-        mainClass: form.elements.mainClass.value,
-        androidSdk: form.elements.androidSdk.value,
-        platforms,
-        languages,
-        template: templateSelect.value,
-        officialExtensions,
-        thirdPartyExtensions,
-        version: form.elements.version.value,
-        gdxVersion: form.elements.gdxVersion.value,
-        javaVersion: form.elements.javaVersion.value,
-        generateSkin: form.elements.generateSkin.checked,
-        generateReadme: form.elements.generateReadme.checked,
-        generateEditorConfig: form.elements.generateEditorConfig.checked,
-        requiresGL30: form.elements.requiresGL30.checked,
-        includeGradleWrapper: form.elements.includeGradleWrapper.checked,
-      };
-    }
-
-    function formatTree(treeMap, prefix = "") {
-      const lines = [];
-      const entries = Object.entries(treeMap);
-      entries.forEach(([name, node], index) => {
-        const isLast = index === entries.length - 1;
-        const connector = isLast ? "`-- " : "|-- ";
-        if (node.type === "dir") {
-          lines.push(`${prefix}${connector}${name}/`);
-          lines.push(...formatTree(node.children, `${prefix}${isLast ? "    " : "|   "}`));
-        } else {
-          const suffix = node.executable ? " *" : "";
-          lines.push(`${prefix}${connector}${name}${suffix}`);
-        }
-      });
-      return lines;
-    }
-
-    function updatePreview(config) {
-      try {
-        const preview = previewProject(config, { includeContent: false });
-        const fileCount = preview.files.filter((f) => f.kind !== "dir").length;
-        previewSummary.textContent = `Project Preview (${fileCount} files, ${preview.requiredResources.length} static assets)`;
-        previewTreeEl.textContent = formatTree(preview.tree).join("\n");
-      } catch (err) {
-        previewSummary.textContent = "Project Preview (error)";
-        previewTreeEl.textContent = String(err);
-      }
-    }
-
-    function onFormChanged() {
-      const config = readConfigFromForm();
-      saveSettings(config);
-      updatePreview(config);
-    }
-
-    populateCatalogControls();
-    const initialConfig = loadSettings();
-    applyConfigToForm(initialConfig);
-    updatePreview(initialConfig);
-
-    form.addEventListener("input", onFormChanged);
-    form.addEventListener("change", onFormChanged);
-
-    resetBtn.addEventListener("click", () => {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-      } catch (_err) {
-        // Ignore storage errors.
-      }
-      applyConfigToForm(catalog.defaults);
-      updatePreview(readConfigFromForm());
-      statusEl.textContent = "Settings reset to defaults.";
-    });
-
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      const config = readConfigFromForm();
-      saveSettings(config);
-      generateBtn.disabled = true;
-      statusEl.textContent = "Generating ZIP...";
-      try {
-        const result = await generateZip(config, { outputType: "blob" });
-        const fileName = `${(config.name || "gdx-project").trim() || "gdx-project"}.zip`;
-        const url = URL.createObjectURL(result.zip);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = fileName;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        const fileCount = result.files.filter((f) => f.kind !== "dir").length;
-        const alertNote = result.alerts.length > 0 ? ` Alerts: ${result.alerts.join(", ")}` : "";
-        statusEl.textContent = `Downloaded ${fileName} (${fileCount} files).${alertNote}`;
-      } catch (err) {
-        statusEl.textContent = `Error: ${err && err.message ? err.message : err}`;
-      } finally {
-        generateBtn.disabled = false;
-      }
-    });
-  </script>
+  <div id="footer" class="page__footer">
+    <footer>
+      <div class="page__footer-copyright">gdx-liftoff — Project generator for libGDX</div>
+    </footer>
+  </div>
 </body>
 </html>

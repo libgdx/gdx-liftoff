@@ -42,9 +42,15 @@ def assembleWebLib = tasks.register("assembleWebLib", Sync) {
   from("src/main/html")
   from(rootProject.file("src/main/resources/generator")) {
     into "generator"
+    // Static servers (e.g. IntelliJ built-in server, GitHub Pages) block dotfiles like .gitkeep.
+    rename(/^\.(.+)$/, '_dot_$1')
   }
   from(rootProject.file("src/main/resources/icons")) {
     into "icons"
+  }
+  from(rootProject.file("src/main/resources/ui-data")) {
+    include "nls.properties"
+    into "ui-data"
   }
 }
 
