@@ -4,326 +4,342 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GDX-LIFTOFF. A setup tool for libGDX Gradle projects</title>
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="https://libgdx.com/assets/css/main.css">
+  <style>
+    .wide2 .page {
+      max-width: 1200px;
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 5fr) minmax(320px, 6fr);
+      gap: 2rem 3rem;
+      align-items: start;
+    }
+    .workspace > * {
+      min-width: 0;
+    }
+    .extensions-scroll {
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 0.35rem;
+    }
+    @media (max-width: 900px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
   <script type="module" src="./app.js"></script>
 </head>
-<body>
-  <header class="masthead">
-    <div class="masthead-inner">
-      <div class="brand">
-        <a class="brand-title" href="./">gdx-liftoff</a>
-        <span class="brand-subtitle">Project generator for libGDX</span>
+<body class="wide2">
+  <div class="masthead">
+    <div class="masthead__inner-wrap">
+      <div class="masthead__menu">
+        <nav id="site-nav" class="greedy-nav" aria-label="External links">
+          <a class="site-title" href="./">
+            gdx-liftoff
+            <span class="site-subtitle">Project generator for libGDX</span>
+          </a>
+          <ul class="visible-links">
+            <li class="masthead__menu-item">
+              <a href="https://libgdx.com/" target="_blank" rel="noopener noreferrer">libgdx.com</a>
+            </li>
+            <li class="masthead__menu-item">
+              <a href="https://libgdx.com/wiki/" target="_blank" rel="noopener noreferrer">Wiki</a>
+            </li>
+          </ul>
+        </nav>
       </div>
-      <nav class="masthead-links" aria-label="External links">
-        <a href="https://libgdx.com/" target="_blank" rel="noopener noreferrer">libgdx.com</a>
-        <a href="https://libgdx.com/wiki/" target="_blank" rel="noopener noreferrer">Wiki</a>
-      </nav>
     </div>
-  </header>
+  </div>
 
-  <main class="page" x-data="liftoffApp" x-cloak>
-    <template x-if="!ready">
-      <p class="loading">Loading catalog...</p>
-    </template>
+  <div class="initial-content">
+    <div id="main" role="main" x-data="liftoffApp">
+      <article class="page">
+        <div class="page__inner-wrap">
+          <section class="page__content">
+            <template x-if="!ready">
+              <p class="notice">Loading catalog...</p>
+            </template>
 
-    <template x-if="ready">
-      <form class="generator-form" @submit.prevent="generate" @input="persist" @change="persist" novalidate>
-        <div class="workspace">
+            <template x-if="ready">
+              <form @submit.prevent="generate" @input="persist" @change="persist" novalidate>
+                <div class="workspace">
+                  <div>
+                    <fieldset>
+                      <legend><h2 class="no-top-margin">Project</h2></legend>
 
-          <div class="config-column">
-            <section class="section">
-              <h2 class="section-title">Project</h2>
-
-              <div class="field-row">
-                <label class="field-label" for="f-name">Name</label>
-                <div class="field-control">
-                  <input
-                    id="f-name"
-                    type="text"
-                    x-model="config.name"
-                    :aria-invalid="validation.errors.name ? 'true' : 'false'"
-                  >
-                  <p class="field-error" x-show="validation.errors.name" x-text="validation.errors.name"></p>
-                </div>
-              </div>
-
-              <div class="field-row">
-                <label class="field-label" for="f-pkg">Package</label>
-                <div class="field-control">
-                  <input
-                    id="f-pkg"
-                    type="text"
-                    x-model="config.rootPackage"
-                    :aria-invalid="validation.errors.rootPackage ? 'true' : 'false'"
-                  >
-                  <p class="field-error" x-show="validation.errors.rootPackage" x-text="validation.errors.rootPackage"></p>
-                </div>
-              </div>
-
-              <div class="field-row">
-                <label class="field-label" for="f-main">Main class</label>
-                <div class="field-control">
-                  <input
-                    id="f-main"
-                    type="text"
-                    x-model="config.mainClass"
-                    :aria-invalid="validation.errors.mainClass ? 'true' : 'false'"
-                  >
-                  <p class="field-error" x-show="validation.errors.mainClass" x-text="validation.errors.mainClass"></p>
-                </div>
-              </div>
-
-              <div class="field-row">
-                <label class="field-label" for="f-template">Template</label>
-                <div class="field-control">
-                  <select id="f-template" x-model="config.template">
-                    <template x-for="tmpl in catalog.templates" :key="tmpl.id">
-                      <option :value="tmpl.id" x-text="tmpl.label"></option>
-                    </template>
-                  </select>
-                  <p class="field-help" x-text="selectedTemplateDescription"></p>
-                </div>
-              </div>
-
-              <div class="field-row">
-                <span class="field-label">Languages</span>
-                <div class="field-control">
-                  <div class="inline-checks">
-                    <template x-for="lang in catalog.languages" :key="lang.id">
-                      <label class="check-pill">
-                        <input type="checkbox" :value="lang.id" x-model="config.languages">
-                        <span x-text="lang.label"></span>
-                        <span class="muted" x-text="lang.version"></span>
-                      </label>
-                    </template>
+                  <div class="form-group">
+                    <label for="f-name"><strong>Name</strong></label>
+                    <input
+                      id="f-name"
+                      type="text"
+                      x-model="config.name"
+                      :aria-invalid="validation.errors.name ? 'true' : 'false'"
+                    >
+                    <p class="notice--danger" x-show="validation.errors.name" x-text="validation.errors.name"></p>
                   </div>
-                </div>
-              </div>
-            </section>
 
-            <section class="section">
-              <div class="section-header">
-                <h2 class="section-title">Platforms</h2>
-                <button
-                  type="button"
-                  class="link-toggle"
-                  @click="showMorePlatforms = !showMorePlatforms"
-                  :aria-expanded="showMorePlatforms"
-                >
-                  <span x-text="showMorePlatforms ? 'Hide more platforms' : `More platforms (${extraPlatforms.length})`"></span>
-                  <span
-                    class="count-tag"
-                    x-show="!showMorePlatforms && extraPlatformsSelectedCount > 0"
-                    x-text="`${extraPlatformsSelectedCount} selected`"
-                  ></span>
-                </button>
-              </div>
+                  <div class="form-group">
+                    <label for="f-pkg"><strong>Package</strong></label>
+                    <input
+                      id="f-pkg"
+                      type="text"
+                      x-model="config.rootPackage"
+                      :aria-invalid="validation.errors.rootPackage ? 'true' : 'false'"
+                    >
+                    <p class="notice--danger" x-show="validation.errors.rootPackage" x-text="validation.errors.rootPackage"></p>
+                  </div>
 
-              <div class="check-list">
-                <template x-for="p in primaryPlatforms" :key="p.id">
-                  <label class="check-item">
-                    <input type="checkbox" :value="p.id" x-model="config.platforms" :disabled="p.required">
-                    <span class="check-body">
-                      <span class="check-title" x-text="p.label"></span>
-                      <span class="check-desc" x-text="p.description"></span>
-                    </span>
-                  </label>
-                </template>
-              </div>
+                  <div class="form-group">
+                    <label for="f-main"><strong>Main class</strong></label>
+                    <input
+                      id="f-main"
+                      type="text"
+                      x-model="config.mainClass"
+                      :aria-invalid="validation.errors.mainClass ? 'true' : 'false'"
+                    >
+                    <p class="notice--danger" x-show="validation.errors.mainClass" x-text="validation.errors.mainClass"></p>
+                  </div>
 
-              <div class="extra-group" x-show="showMorePlatforms">
-                <div class="check-list">
-                  <template x-for="p in extraPlatforms" :key="p.id">
-                    <label class="check-item">
-                      <input type="checkbox" :value="p.id" x-model="config.platforms">
-                      <span class="check-body">
-                        <span class="check-title" x-text="p.label"></span>
-                        <span class="check-desc" x-text="p.description"></span>
-                      </span>
+                  <div class="form-group">
+                    <label for="f-template"><strong>Template</strong></label>
+                    <select id="f-template" x-model="config.template">
+                      <template x-for="tmpl in catalog.templates" :key="tmpl.id">
+                        <option :value="tmpl.id" x-text="tmpl.label"></option>
+                      </template>
+                    </select>
+                    <small class="help-block" x-text="selectedTemplateDescription"></small>
+                  </div>
+
+                  <div class="form-group">
+                    <label><strong>Languages</strong></label>
+                    <div>
+                      <template x-for="lang in catalog.languages" :key="lang.id">
+                        <label class="checkbox inline">
+                          <input type="checkbox" :value="lang.id" x-model="config.languages">
+                          <span x-text="lang.label"></span>
+                          <small class="help-inline" x-text="lang.version"></small>
+                        </label>
+                      </template>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <fieldset>
+                  <legend><h2>Platforms</h2></legend>
+
+                  <template x-for="p in primaryPlatforms" :key="p.id">
+                    <label class="checkbox">
+                      <input type="checkbox" :value="p.id" x-model="config.platforms" :disabled="p.required">
+                      <strong x-text="p.label"></strong>
+                      <small class="help-block" x-text="p.description"></small>
                     </label>
                   </template>
-                </div>
-              </div>
-            </section>
 
-            <section class="section">
-              <div class="section-header">
-                <h2 class="section-title">Options</h2>
-                <button
-                  type="button"
-                  class="link-toggle"
-                  @click="showMoreOptions = !showMoreOptions"
-                  :aria-expanded="showMoreOptions"
-                >
-                  <span x-text="showMoreOptions ? 'Hide options' : 'Show options'"></span>
-                  <span class="error-dot" x-show="!showMoreOptions && validation.errors.javaVersion">!</span>
-                </button>
-              </div>
-
-              <div x-show="showMoreOptions">
-                <div class="field-row">
-                  <label class="field-label" for="f-version">App version</label>
-                  <div class="field-control">
-                    <input id="f-version" type="text" x-model="config.version">
-                  </div>
-                </div>
-
-                <div class="field-row">
-                  <label class="field-label" for="f-gdx">libGDX version</label>
-                  <div class="field-control">
-                    <input id="f-gdx" type="text" x-model="config.gdxVersion">
-                  </div>
-                </div>
-
-                <div class="field-row">
-                  <label class="field-label" for="f-java">Java version</label>
-                  <div class="field-control">
-                    <input
-                      id="f-java"
-                      type="text"
-                      x-model="config.javaVersion"
-                      :aria-invalid="validation.errors.javaVersion ? 'true' : undefined"
+                  <p>
+                    <button
+                      type="button"
+                      class="btn btn--inverse btn--small"
+                      @click="showMorePlatforms = !showMorePlatforms"
+                      :aria-expanded="showMorePlatforms"
                     >
-                    <p class="field-error" x-show="validation.errors.javaVersion" x-text="validation.errors.javaVersion"></p>
-                  </div>
-                </div>
+                      <span x-text="showMorePlatforms ? 'Hide more platforms' : `More platforms (${extraPlatforms.length})`"></span>
+                    </button>
+                    <span
+                      class="tools__item-tag"
+                      x-show="!showMorePlatforms && extraPlatformsSelectedCount > 0"
+                      x-text="`${extraPlatformsSelectedCount} selected`"
+                    ></span>
+                  </p>
 
-                <div class="field-row">
-                  <label class="field-label" for="f-sdk">Android SDK</label>
-                  <div class="field-control">
-                    <input id="f-sdk" type="text" x-model="config.androidSdk" placeholder="/path/to/android-sdk (optional)">
+                  <div x-show="showMorePlatforms">
+                    <template x-for="p in extraPlatforms" :key="p.id">
+                      <label class="checkbox">
+                        <input type="checkbox" :value="p.id" x-model="config.platforms">
+                        <strong x-text="p.label"></strong>
+                        <small class="help-block" x-text="p.description"></small>
+                      </label>
+                    </template>
                   </div>
-                </div>
+                </fieldset>
 
-                <div class="field-row">
-                  <span class="field-label">Extras</span>
-                  <div class="field-control">
-                    <div class="check-list compact">
-                      <label class="check-item">
+                <fieldset>
+                  <legend><h2>Options</h2></legend>
+
+                  <p>
+                    <button
+                      type="button"
+                      class="btn btn--inverse btn--small"
+                      @click="showMoreOptions = !showMoreOptions"
+                      :aria-expanded="showMoreOptions"
+                    >
+                      <span x-text="showMoreOptions ? 'Hide options' : 'Show options'"></span>
+                    </button>
+                    <span
+                      class="btn btn--danger btn--small"
+                      x-show="!showMoreOptions && validation.errors.javaVersion"
+                    >!</span>
+                  </p>
+
+                  <div x-show="showMoreOptions">
+                    <div class="form-group">
+                      <label for="f-version"><strong>App version</strong></label>
+                      <input id="f-version" type="text" x-model="config.version">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="f-gdx"><strong>libGDX version</strong></label>
+                      <input id="f-gdx" type="text" x-model="config.gdxVersion">
+                    </div>
+
+                    <div class="form-group">
+                      <label for="f-java"><strong>Java version</strong></label>
+                      <input
+                        id="f-java"
+                        type="text"
+                        x-model="config.javaVersion"
+                        :aria-invalid="validation.errors.javaVersion ? 'true' : undefined"
+                      >
+                      <p class="notice--danger" x-show="validation.errors.javaVersion" x-text="validation.errors.javaVersion"></p>
+                    </div>
+
+                    <div class="form-group">
+                      <label for="f-sdk"><strong>Android SDK</strong></label>
+                      <input id="f-sdk" type="text" x-model="config.androidSdk" placeholder="/path/to/android-sdk (optional)">
+                    </div>
+
+                    <div class="form-group">
+                      <label><strong>Extras</strong></label>
+                      <label class="checkbox">
                         <input type="checkbox" x-model="config.generateSkin">
-                        <span class="check-title">Add GUI assets (skin)</span>
+                        Add GUI assets (skin)
                       </label>
-                      <label class="check-item">
+                      <label class="checkbox">
                         <input type="checkbox" x-model="config.generateReadme">
-                        <span class="check-title">Generate README.md</span>
+                        Generate README.md
                       </label>
-                      <label class="check-item">
+                      <label class="checkbox">
                         <input type="checkbox" x-model="config.generateEditorConfig">
-                        <span class="check-title">Generate .editorconfig</span>
+                        Generate .editorconfig
                       </label>
-                      <label class="check-item">
+                      <label class="checkbox">
                         <input type="checkbox" x-model="config.requiresGL30">
-                        <span class="check-title">Requires GL 3.0</span>
+                        Requires GL 3.0
                       </label>
-                      <label class="check-item">
+                      <label class="checkbox">
                         <input type="checkbox" x-model="config.includeGradleWrapper">
-                        <span class="check-title">Include Gradle wrapper</span>
+                        Include Gradle wrapper
                       </label>
                     </div>
                   </div>
-                </div>
-              </div>
-            </section>
-          </div>
+                </fieldset>
+                  </div>
 
-          <!-- Right column: Extensions -->
-          <div class="extensions-column">
-            <section class="section">
-              <div class="section-header">
-                <h2 class="section-title">
-                  Official Extensions
-                  <span class="muted-count" x-text="`(${config.officialExtensions.length})`"></span>
-                </h2>
-              </div>
+                  <div>
+                <fieldset>
+                  <legend>
+                    <h2 class="no-top-margin">
+                      Official Extensions
+                      <small class="taxonomy__count" x-text="`(${config.officialExtensions.length})`"></small>
+                    </h2>
+                  </legend>
 
-              <div class="ext-list">
-                <template x-for="ext in catalog.officialExtensions" :key="ext.id">
-                  <div class="ext-row">
-                    <label class="check-item">
+                  <template x-for="ext in catalog.officialExtensions" :key="ext.id">
+                    <label class="checkbox">
                       <input type="checkbox" :value="ext.id" x-model="config.officialExtensions">
-                      <span class="check-body">
-                        <span>
-                          <span class="check-title" x-text="ext.label"></span>
-                          <span class="muted" x-text="ext.version"></span>
-                        </span>
-                        <span class="check-desc" x-text="ext.description"></span>
-                      </span>
+                      <strong x-text="ext.label"></strong>
+                      <small class="help-inline" x-text="ext.version"></small>
+                      <template x-if="ext.url">
+                        <a class="ico-ext small" :href="ext.url" target="_blank" rel="noopener noreferrer" :title="`Open ${ext.label} website`">↗</a>
+                      </template>
+                      <small class="help-block" x-text="ext.description"></small>
                     </label>
-                    <template x-if="ext.url">
-                      <a class="ext-link" :href="ext.url" target="_blank" rel="noopener noreferrer" :title="`Open ${ext.label} website`">↗</a>
+                  </template>
+                </fieldset>
+
+                <fieldset>
+                  <legend>
+                    <h2>
+                      Third-Party Extensions
+                      <small class="taxonomy__count" x-text="`(${config.thirdPartyExtensions.length} of ${catalog.thirdPartyExtensions.length})`"></small>
+                    </h2>
+                  </legend>
+
+                  <div class="form-group">
+                    <input
+                      type="search"
+                      x-model="extensionQuery"
+                      placeholder="Filter extensions by name, description, or keyword (ecs, ui, physics...)"
+                      aria-label="Filter third-party extensions"
+                    >
+                    <label class="checkbox">
+                      <input type="checkbox" x-model="showSelectedOnly">
+                      Selected only
+                    </label>
+                  </div>
+
+                  <div class="extensions-scroll">
+                    <template x-if="filteredThirdParty.length === 0">
+                      <p class="notice">No extensions match your filter.</p>
+                    </template>
+
+                    <template x-for="ext in filteredThirdParty" :key="ext.id">
+                      <label class="checkbox">
+                        <input type="checkbox" :value="ext.id" x-model="config.thirdPartyExtensions">
+                        <strong x-text="ext.label"></strong>
+                        <small class="help-inline" x-text="ext.version"></small>
+                        <template x-if="ext.url">
+                          <a class="ico-ext small" :href="ext.url" target="_blank" rel="noopener noreferrer" :title="`Open ${ext.label} website`">↗</a>
+                        </template>
+                        <small class="help-block" x-text="ext.description"></small>
+                      </label>
                     </template>
                   </div>
-                </template>
-              </div>
-            </section>
-
-            <section class="section">
-              <div class="section-header">
-                <h2 class="section-title">
-                  Third-Party Extensions
-                  <span class="muted-count" x-text="`(${config.thirdPartyExtensions.length} of ${catalog.thirdPartyExtensions.length})`"></span>
-                </h2>
-                <label class="selected-filter">
-                  <input type="checkbox" x-model="showSelectedOnly">
-                  Selected only
-                </label>
-              </div>
-
-              <input
-                class="search-input"
-                type="search"
-                x-model="extensionQuery"
-                placeholder="Filter extensions by name, description, or keyword (ecs, ui, physics...)"
-                aria-label="Filter third-party extensions"
-              >
-
-              <div class="ext-list scrollable">
-                <template x-if="filteredThirdParty.length === 0">
-                  <p class="empty-note">No extensions match your filter.</p>
-                </template>
-                <template x-for="ext in filteredThirdParty" :key="ext.id">
-                  <div class="ext-row">
-                    <label class="check-item">
-                      <input type="checkbox" :value="ext.id" x-model="config.thirdPartyExtensions">
-                      <span class="check-body">
-                        <span>
-                          <span class="check-title" x-text="ext.label"></span>
-                          <span class="muted" x-text="ext.version"></span>
-                        </span>
-                        <span class="check-desc" x-text="ext.description"></span>
-                      </span>
-                    </label>
-                    <template x-if="ext.url">
-                      <a class="ext-link" :href="ext.url" target="_blank" rel="noopener noreferrer" :title="`Open ${ext.label} website`">↗</a>
-                    </template>
+                </fieldset>
                   </div>
-                </template>
-              </div>
-            </section>
-          </div>
+                </div>
+
+                <hr>
+
+                <div class="form-group">
+                  <button
+                    type="submit"
+                    class="btn btn--info btn--large"
+                    :class="{ 'btn--disabled': !validation.valid || generating }"
+                    :disabled="!validation.valid || generating"
+                  >
+                    <span x-text="generating ? 'Generating...' : 'Generate ZIP'"></span>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn--inverse btn--large"
+                    :class="{ 'btn--disabled': generating }"
+                    @click="resetDefaults"
+                    :disabled="generating"
+                  >
+                    Reset
+                  </button>
+                </div>
+
+                <p
+                  :class="statusIsError ? 'notice--danger' : 'notice--info'"
+                  x-show="status"
+                  x-text="status"
+                  role="status"
+                ></p>
+              </form>
+            </template>
+          </section>
         </div>
+      </article>
+    </div>
+  </div>
 
-        <footer class="action-bar">
-          <div class="action-bar-inner">
-            <div class="action-buttons">
-              <button type="submit" class="btn-primary" :disabled="!validation.valid || generating">
-                <span x-text="generating ? 'Generating...' : 'Generate ZIP'"></span>
-              </button>
-              <button type="button" class="btn-secondary" @click="resetDefaults" :disabled="generating">
-                Reset
-              </button>
-            </div>
-            <p
-              class="status-text"
-              :class="{ 'is-error': statusIsError }"
-              x-show="status"
-              x-text="status"
-              role="status"
-            ></p>
-          </div>
-        </footer>
-      </form>
-    </template>
-  </main>
+  <div id="footer" class="page__footer">
+    <footer>
+      <div class="page__footer-copyright">gdx-liftoff — Project generator for libGDX</div>
+    </footer>
+  </div>
 </body>
 </html>
