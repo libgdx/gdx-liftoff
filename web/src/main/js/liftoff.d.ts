@@ -1,28 +1,30 @@
-export interface PlatformInfo {
+export interface CatalogOption {
   id: string;
+  label: string;
   description: string;
+}
+
+export interface PlatformOption extends CatalogOption {
   order: number;
   isStandard: boolean;
+  required: boolean;
 }
 
-export interface LanguageInfo {
-  id: string;
+export interface LanguageOption extends CatalogOption {
   version: string;
+  url: string;
 }
 
-export interface LibraryInfo {
-  id: string;
+export interface LibraryOption extends CatalogOption {
   name: string;
   group: string;
   version: string;
   url: string;
   official: boolean;
+  keywords: string[];
 }
 
-export interface TemplateInfo {
-  id: string;
-  description: string;
-}
+export interface TemplateOption extends CatalogOption {}
 
 export interface ProjectConfig {
   name?: string;
@@ -52,11 +54,11 @@ export interface ProjectConfig {
 
 export interface Catalog {
   defaults: Required<ProjectConfig>;
-  platforms: PlatformInfo[];
-  languages: LanguageInfo[];
-  officialExtensions: LibraryInfo[];
-  thirdPartyExtensions: LibraryInfo[];
-  templates: TemplateInfo[];
+  platforms: PlatformOption[];
+  languages: LanguageOption[];
+  officialExtensions: LibraryOption[];
+  thirdPartyExtensions: LibraryOption[];
+  templates: TemplateOption[];
 }
 
 export interface ValidationResult {
@@ -65,6 +67,7 @@ export interface ValidationResult {
     name?: string;
     rootPackage?: string;
     mainClass?: string;
+    javaVersion?: string;
   };
 }
 
@@ -76,34 +79,6 @@ export interface GeneratedEntry {
   executable: boolean;
 }
 
-export interface TreeDirNode {
-  type: "dir";
-  path: string;
-  children: TreeMap;
-}
-
-export interface TreeFileNode {
-  type: "file";
-  kind: "text" | "binary";
-  path: string;
-  executable: boolean;
-  content?: string;
-}
-
-export type TreeNode = TreeDirNode | TreeFileNode;
-export type TreeMap = Record<string, TreeNode>;
-
-export interface PreviewOptions {
-  includeContent?: boolean;
-}
-
-export interface PreviewResult {
-  tree: TreeMap;
-  files: GeneratedEntry[];
-  alerts: string[];
-  requiredResources: string[];
-}
-
 export interface GenerateOptions {
   baseUrl?: string;
   fetchResource?: (resourcePath: string) => Promise<Uint8Array>;
@@ -111,27 +86,17 @@ export interface GenerateOptions {
 
 export interface GenerateResult {
   files: GeneratedEntry[];
-  tree: TreeMap;
   alerts: string[];
 }
 
-export interface ZipOptions extends GenerateOptions {
-  outputType?: "uint8array" | "blob";
-  JSZip?: unknown;
-  fflate?: unknown;
-  packZip?: (files: GeneratedEntry[]) => Uint8Array | Blob | Promise<Uint8Array | Blob>;
-}
-
 export interface ZipResult extends GenerateResult {
-  zip: Uint8Array | Blob;
+  zip: Blob;
 }
 
-export function getCatalog(): Catalog;
+export function getCatalog(options?: GenerateOptions): Promise<Catalog>;
 export function isValidProjectName(input: string | null | undefined): boolean;
 export function isValidPackageName(input: string | null | undefined): boolean;
 export function isValidClassName(input: string | null | undefined): boolean;
 export function validateConfig(config?: ProjectConfig): ValidationResult;
-export function buildTree(entries: GeneratedEntry[], includeContent?: boolean): TreeMap;
-export function previewProject(config?: ProjectConfig, options?: PreviewOptions): PreviewResult;
 export function generateProject(config?: ProjectConfig, options?: GenerateOptions): Promise<GenerateResult>;
-export function generateZip(config?: ProjectConfig, options?: ZipOptions): Promise<ZipResult>;
+export function generateZip(config?: ProjectConfig, options?: GenerateOptions): Promise<ZipResult>;

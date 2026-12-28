@@ -378,9 +378,5 @@ object LiftoffWeb {
     return out
   }
 
-  private fun toUint8Array(bytes: ByteArray): Uint8Array {
-    val out = Uint8Array(bytes.size)
-    out.set(bytes)
-    return out
-  }
+  private fun toUint8Array(bytes: ByteArray): Uint8Array = Uint8Array(bytes.size).apply { set(bytes) }
 }
