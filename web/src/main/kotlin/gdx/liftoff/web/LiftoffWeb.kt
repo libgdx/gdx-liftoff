@@ -380,9 +380,7 @@ object LiftoffWeb {
 
   private fun toUint8Array(bytes: ByteArray): Uint8Array {
     val out = Uint8Array(bytes.size)
-    for (i in bytes.indices) {
-      out[i] = (bytes[i].toInt() and 0xFF).toShort()
-    }
+    out.set(bytes)
     return out
   }
 }
